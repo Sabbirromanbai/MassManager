@@ -6,6 +6,7 @@ import { Button } from "@workspace/ui/components/button";
 import { useToast } from "@workspace/ui/components/toast";
 import { Lang, t } from "@/lib/lang";
 import { getWeekdayKey } from "@/lib/mealBoard";
+import { CollapsibleEntry } from "@/components/dashboard/CollapsibleEntry";
 import { Wallet, Plus, Pencil, Trash2, User } from "lucide-react";
 
 export interface AdvanceEntryView {
@@ -99,6 +100,7 @@ export function AdvanceClient({
   const [date, setDate] = useState<string>(String(initialDay));
   const [amount, setAmount] = useState<string>("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [savedCount, setSavedCount] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -232,6 +234,8 @@ export function AdvanceClient({
       });
       await refreshEntries();
       resetForm();
+      // Fold the entry form away on phones so the updated list is visible.
+      setSavedCount((count) => count + 1);
     } catch (caught) {
       toast({
         title: t(lang, "pages.advance.errorOperation"),
@@ -295,20 +299,13 @@ export function AdvanceClient({
   return (
     <div className="space-y-6">
       {isManager && (
-        <section className={cardClass}>
-          <div className="mb-4 flex items-center gap-2.5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl app-icon-emerald">
-              <Wallet className="size-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-semibold app-text">
-                {t(lang, "pages.advance.addEntry")}
-              </h3>
-              <p className="text-xs app-text-faint">
-                {t(lang, "pages.advance.entryHint")}
-              </p>
-            </div>
-          </div>
+        <CollapsibleEntry
+          title={t(lang, "pages.advance.addEntry")}
+          subtitle={t(lang, "pages.advance.entryHint")}
+          icon={<Wallet className="size-4" />}
+          forceOpen={editingId !== null}
+          collapseSignal={savedCount}
+        >
 
           <div className="grid gap-3 md:grid-cols-3">
             <div>
@@ -409,7 +406,7 @@ export function AdvanceClient({
               {error}
             </p>
           )}
-        </section>
+        </CollapsibleEntry>
       )}
 
       <section className={cardClass}>

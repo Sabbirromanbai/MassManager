@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { cn } from "cn";
 import { Button } from "@workspace/ui/components/button";
 import { Lang, t } from "@/lib/lang";
+import { CollapsibleEntry } from "@/components/dashboard/CollapsibleEntry";
 import type { PublicMemberView } from "@/lib/memberView";
 import {
   isMealOffApproved,
@@ -665,20 +666,12 @@ export function MealBoardClient({
   return (
     <div className="space-y-6">
       {isManager && (
-        <section className={cn(cardClass, "animate-fade-in-up delay-1")}>
-          <div className="mb-4 flex items-center gap-2.5">
-            <div className={cn(iconWrapBase, "app-icon-emerald")}>
-              <UtensilsCrossed className="size-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-semibold app-text">
-                {t(lang, "pages.mealBoard.addMeal")}
-              </h3>
-              <p className="text-xs app-text-faint">
-                {t(lang, "pages.mealBoard.mealEntryHintMulti")}
-              </p>
-            </div>
-          </div>
+        <CollapsibleEntry
+          title={t(lang, "pages.mealBoard.addMeal")}
+          subtitle={t(lang, "pages.mealBoard.mealEntryHintMulti")}
+          icon={<UtensilsCrossed className="size-4" />}
+          className="animate-fade-in-up delay-1"
+        >
 
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
             <fieldset
@@ -867,26 +860,17 @@ export function MealBoardClient({
               {error}
             </p>
           )}
-        </section>
+        </CollapsibleEntry>
       )}
 
       {isManager && eggMember && (
-        <section className={cn(cardClass, "animate-fade-in-up delay-2")}>
-          <div className="mb-4 flex items-center gap-2.5">
-            <div className={cn(iconWrapBase, "app-icon-amber")}>
-              <Egg className="size-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-semibold app-text">
-                {t(lang, "pages.mealBoard.eggEntry")}
-              </h3>
-              <p className="text-xs app-text-faint">
-                {eggMember.name} ·{" "}
-                {t(lang, "pages.mealBoard.pricePerPiece")} ৳
-                {EGG_PRICE_PER_PIECE}
-              </p>
-            </div>
-          </div>
+        <CollapsibleEntry
+          title={t(lang, "pages.mealBoard.eggEntry")}
+          subtitle={`${eggMember.name} · ${t(lang, "pages.mealBoard.pricePerPiece")} ৳${EGG_PRICE_PER_PIECE}`}
+          icon={<Egg className="size-4" />}
+          iconClassName="app-icon-amber"
+          className="animate-fade-in-up delay-2"
+        >
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="min-w-0 flex-1">
@@ -967,25 +951,17 @@ export function MealBoardClient({
               {eggError}
             </p>
           )}
-        </section>
+        </CollapsibleEntry>
       )}
 
       {isManager && guestMember && (
-        <section className={cn(cardClass, "animate-fade-in-up delay-2")}>
-          <div className="mb-4 flex items-center gap-2.5">
-            <div className={cn(iconWrapBase, "app-icon-amber")}>
-              <Users className="size-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-semibold app-text">
-                {t(lang, "pages.mealBoard.guestEntry")}
-              </h3>
-              <p className="text-xs app-text-faint">
-                {guestMember.name} · ৳{GUEST_RATE_PER_MEAL} /{" "}
-                {t(lang, "pages.mealBoard.mealsUnit")}
-              </p>
-            </div>
-          </div>
+        <CollapsibleEntry
+          title={t(lang, "pages.mealBoard.guestEntry")}
+          subtitle={`${guestMember.name} · ৳${GUEST_RATE_PER_MEAL} / ${t(lang, "pages.mealBoard.mealsUnit")}`}
+          icon={<Users className="size-4" />}
+          iconClassName="app-icon-amber"
+          className="animate-fade-in-up delay-2"
+        >
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="min-w-0 flex-1">
@@ -1067,7 +1043,7 @@ export function MealBoardClient({
               {guestError}
             </p>
           )}
-        </section>
+        </CollapsibleEntry>
       )}
 
       <section className="glass-strong overflow-hidden rounded-2xl border app-border p-4 animate-fade-in-up delay-1">
@@ -1382,10 +1358,13 @@ export function MealBoardClient({
               )}
 
               {isManager && (
-                <div className="mt-4 border-t app-border pt-3">
-                  <p className="mb-2 text-sm font-semibold app-text">
-                    {t(lang, "pages.mealBoard.guestPaymentTitle")}
-                  </p>
+                <CollapsibleEntry
+                  variant="compact"
+                  title={t(lang, "pages.mealBoard.guestPaymentTitle")}
+                  icon={<Wallet className="size-3.5" />}
+                  iconClassName="app-icon-amber"
+                  className="mt-4"
+                >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                     <div className="min-w-0 flex-1">
                       <label htmlFor="guest-payment-date" className={labelClass}>
@@ -1454,7 +1433,7 @@ export function MealBoardClient({
                       {guestPaymentError}
                     </p>
                   )}
-                </div>
+                </CollapsibleEntry>
               )}
             </>
           )}
@@ -1650,10 +1629,11 @@ export function MealBoardClient({
       )}
 
       {!isManager && currentMember.type === "regular" && currentMember.isActive && (
-        <section className={cn(cardClass, "animate-fade-in-up delay-2")}>
-          <h3 className="mb-3 text-base font-semibold app-text sm:text-lg">
-            {t(lang, "pages.mealBoard.mealOffRequest")}
-          </h3>
+        <CollapsibleEntry
+          title={t(lang, "pages.mealBoard.mealOffRequest")}
+          icon={<Clock className="size-4" />}
+          className="animate-fade-in-up delay-2"
+        >
           {error && (
             <p
               role="alert"
@@ -1731,7 +1711,7 @@ export function MealBoardClient({
               )}
             </div>
           )}
-        </section>
+        </CollapsibleEntry>
       )}
     </div>
   );

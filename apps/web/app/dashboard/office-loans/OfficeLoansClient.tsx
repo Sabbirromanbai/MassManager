@@ -5,6 +5,7 @@ import { cn } from "cn";
 import { Button } from "@workspace/ui/components/button";
 import { useToast } from "@workspace/ui/components/toast";
 import { Lang, t } from "@/lib/lang";
+import { CollapsibleEntry } from "@/components/dashboard/CollapsibleEntry";
 import {
   CalendarDays,
   Landmark,
@@ -235,12 +236,17 @@ export function OfficeLoansClient({
 
   const [loanForm, setLoanForm] = useState<LoanFormState>(emptyForm(defaultDate));
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [loanSavedCount, setLoanSavedCount] = useState(0);
   const [savingLoan, setSavingLoan] = useState(false);
   const [deletingLoanId, setDeletingLoanId] = useState<string | null>(null);
 
   const [repaymentForms, setRepaymentForms] = useState<
     Record<string, LoanFormState>
   >({});
+  const [repaymentSaved, setRepaymentSaved] = useState<{
+    loanId: string;
+    count: number;
+  } | null>(null);
   const [savingRepaymentId, setSavingRepaymentId] = useState<string | null>(null);
   const [deletingRepaymentId, setDeletingRepaymentId] = useState<string | null>(
     null
@@ -377,6 +383,8 @@ export function OfficeLoansClient({
         description: t(lang, "pages.officeLoans.toastDescription"),
       });
       resetLoanForm();
+      // Fold the loan form away on phones so the updated list is visible.
+      setLoanSavedCount((count) => count + 1);
       await refresh();
     } catch (caught) {
       toast({
@@ -491,6 +499,11 @@ export function OfficeLoansClient({
       }
 
       clearRepaymentForm(loanId);
+      // Fold this loan's repayment form away on phones after saving.
+      setRepaymentSaved((previous) => ({
+        loanId,
+        count: (previous?.count ?? 0) + 1,
+      }));
       toast({
         title: t(lang, "pages.officeLoans.repaymentAdded"),
         variant: "success",
@@ -588,30 +601,25 @@ export function OfficeLoansClient({
         </p>
       )}
 
-      <section id="office-loan-form" className={cardClass}>
-        <div className="mb-4 flex items-center gap-2.5">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl app-icon-emerald">
-            {editingId ? (
-              <Pencil className="size-4" />
-            ) : (
-              <Plus className="size-4" />
-            )}
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-base font-semibold app-text">
-              {t(
-                lang,
-                editingId
-                  ? "pages.officeLoans.updateButton"
-                  : "pages.officeLoans.addLoan"
-              )}
-            </h3>
-            <p className="text-xs app-text-faint">
-              {t(lang, "pages.officeLoans.loanHint")}
-            </p>
-          </div>
-        </div>
-
+      <CollapsibleEntry
+        id="office-loan-form"
+        title={t(
+          lang,
+          editingId
+            ? "pages.officeLoans.updateButton"
+            : "pages.officeLoans.addLoan"
+        )}
+        subtitle={t(lang, "pages.officeLoans.loanHint")}
+        icon={
+          editingId ? (
+            <Pencil className="size-4" />
+          ) : (
+            <Plus className="size-4" />
+          )
+        }
+        forceOpen={editingId !== null}
+        collapseSignal={loanSavedCount}
+      >
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -714,7 +722,7 @@ export function OfficeLoansClient({
             )}
           </div>
         </form>
-      </section>
+      </CollapsibleEntry>
 
       <section className={cardClass}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
@@ -874,24 +882,25 @@ export function OfficeLoansClient({
                   </div>
 
                   <div className="mt-4 grid gap-3 lg:grid-cols-2">
-                    <form
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        void handleRepaymentSubmit(loan.id);
-                      }}
-                      className="rounded-xl border app-border app-surface p-3"
+                    <CollapsibleEntry
+                      variant="compact"
+                      title={t(lang, "pages.officeLoans.recordRepayment")}
+                      icon={<Plus className="size-3.5" />}
+                      collapseSignal={
+                        repaymentSaved?.loanId === loan.id
+                          ? repaymentSaved.count
+                          : 0
+                      }
                     >
-                      <div className="mb-2 flex items-center gap-2">
-                        <div className="flex size-7 items-center justify-center rounded-lg app-icon-emerald">
-                          <Plus className="size-3.5" />
-                        </div>
-                        <h4 className="text-sm font-semibold app-text">
-                          {t(lang, "pages.officeLoans.recordRepayment")}
-                        </h4>
-                      </div>
                       <p className="mb-2 text-[11px] app-text-faint">
                         {t(lang, "pages.officeLoans.repaymentHint")}
                       </p>
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void handleRepaymentSubmit(loan.id);
+                        }}
+                      >
 
                       <div className="grid gap-2 sm:grid-cols-3">
                         <input
@@ -953,7 +962,8 @@ export function OfficeLoansClient({
                           t(lang, "pages.officeLoans.recordRepayment")
                         )}
                       </Button>
-                    </form>
+                      </form>
+                    </CollapsibleEntry>
 
                     <div className="rounded-xl border app-border app-surface p-3">
                       <div className="mb-2 flex items-center gap-2">

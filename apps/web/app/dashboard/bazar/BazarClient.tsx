@@ -6,6 +6,7 @@ import { Button } from "@workspace/ui/components/button";
 import { useToast } from "@workspace/ui/components/toast";
 import { Lang, t } from "@/lib/lang";
 import { getWeekdayKey } from "@/lib/mealBoard";
+import { CollapsibleEntry } from "@/components/dashboard/CollapsibleEntry";
 import { ShoppingCart, Plus, Pencil, Trash2, Wallet } from "lucide-react";
 
 export interface BazarEntryView {
@@ -88,6 +89,7 @@ export function BazarClient({
   const [description, setDescription] = useState<string>("");
   const [amount, setAmount] = useState<string>("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [savedCount, setSavedCount] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -208,6 +210,8 @@ export function BazarClient({
       });
       await refreshEntries();
       resetForm();
+      // Fold the entry form away on phones so the updated list is visible.
+      setSavedCount((count) => count + 1);
     } catch (caught) {
       toast({
         title: t(lang, "pages.bazar.errorOperation"),
@@ -271,20 +275,14 @@ export function BazarClient({
   return (
     <div className="space-y-6">
       {isManager && (
-        <section className={cardClass}>
-          <div className="mb-4 flex items-center gap-2.5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl app-icon-orange">
-              <ShoppingCart className="size-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-semibold app-text">
-                {t(lang, "pages.bazar.addEntry")}
-              </h3>
-              <p className="text-xs app-text-faint">
-                {t(lang, "pages.bazar.entryHint")}
-              </p>
-            </div>
-          </div>
+        <CollapsibleEntry
+          title={t(lang, "pages.bazar.addEntry")}
+          subtitle={t(lang, "pages.bazar.entryHint")}
+          icon={<ShoppingCart className="size-4" />}
+          iconClassName="app-icon-orange"
+          forceOpen={editingId !== null}
+          collapseSignal={savedCount}
+        >
 
           <div className="grid gap-3 md:grid-cols-3">
             <div>
@@ -378,7 +376,7 @@ export function BazarClient({
               {error}
             </p>
           )}
-        </section>
+        </CollapsibleEntry>
       )}
 
       <section className={cardClass}>
