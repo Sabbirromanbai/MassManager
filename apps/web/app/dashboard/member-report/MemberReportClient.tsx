@@ -298,23 +298,34 @@ export function MemberReportClient({
     [whatsappNumbers, selectedId, whatsappSummary]
   );
 
+  type ShareFlowResult = {
+    status: "shared" | "downloaded" | "aborted" | "failed" | "captureFailed";
+    errorMessage?: string;
+  };
+
   const runShareFlow = async (
     lang: Lang,
     summary: string,
     fileName: string
-  ): Promise<
-    "shared" | "downloaded" | "aborted" | "failed" | "captureFailed"
-  > => {
+  ): Promise<ShareFlowResult> => {
     const sheet = sheetRef.current;
     devLog("share flow: sheet lookup", Boolean(sheet), sheet?.className ?? "none");
-    if (!sheet) return "failed";
+    if (!sheet) {
+      return { status: "failed", errorMessage: "Report sheet not found" };
+    }
 
     let file: File;
     try {
       file = await createReportPdfFile(sheet, fileName);
     } catch (error) {
       devLog("share flow: pdf generation failed", error);
-      return "captureFailed";
+      return {
+        status: "captureFailed",
+        errorMessage:
+          error instanceof Error && error.message
+            ? error.message
+            : String(error),
+      };
     }
 
     let canShareFiles = false;
@@ -340,11 +351,11 @@ export function MemberReportClient({
           text: summary,
         });
         devLog("share flow: navigator.share resolved", "shared");
-        return "shared";
+        return { status: "shared" };
       } catch (caught) {
         devLog("share flow: navigator.share rejected", caught);
         if (caught instanceof DOMException && caught.name === "AbortError") {
-          return "aborted";
+          return { status: "aborted" };
         }
         // Fall through to the download fallback below.
       }
@@ -352,10 +363,16 @@ export function MemberReportClient({
 
     try {
       downloadReportPdf(file);
-      return "downloaded";
+      return { status: "downloaded" };
     } catch (error) {
       devLog("share flow: download fallback failed", error);
-      return "failed";
+      return {
+        status: "failed",
+        errorMessage:
+          error instanceof Error && error.message
+            ? error.message
+            : String(error),
+      };
     }
   };
 
@@ -400,20 +417,21 @@ export function MemberReportClient({
       );
       setSharing(false);
 
-      if (result === "shared") {
+      if (result.status === "shared") {
         setShareNotice(t(state.lang, "pages.memberReport.shareOpened"));
         return true;
       }
-      if (result === "downloaded") {
+      if (result.status === "downloaded") {
         setShareNotice(t(state.lang, "pages.memberReport.downloadDone"));
         return true;
       }
-      if (result === "captureFailed") {
-        setShareError(t(state.lang, "pages.memberReport.shareFailed"));
-        return false;
-      }
-      if (result === "failed") {
-        setShareError(t(state.lang, "pages.memberReport.shareFailed"));
+      if (result.status === "captureFailed" || result.status === "failed") {
+        // Surface the real failure reason instead of only the generic
+        // fallback text, so a broken export can actually be diagnosed.
+        const base = t(state.lang, "pages.memberReport.shareFailed");
+        setShareError(
+          result.errorMessage ? `${base} (${result.errorMessage})` : base
+        );
         return false;
       }
       return false;
@@ -439,8 +457,14 @@ export function MemberReportClient({
       anchor.click();
       anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch {
-      setShareError(t(lang, "pages.memberReport.shareFailed"));
+    } catch (error) {
+      devLog("download flow: pdf generation failed", error);
+      const base = t(lang, "pages.memberReport.shareFailed");
+      setShareError(
+        error instanceof Error && error.message
+          ? `${base} (${error.message})`
+          : base
+      );
     } finally {
       setDownloading(false);
     }

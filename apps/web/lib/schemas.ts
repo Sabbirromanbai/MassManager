@@ -44,6 +44,13 @@ export const deleteGuestMealRequestSchema = z.object({
   date: dateSchema,
 });
 
+/** Guest payments have their own schema; amounts must be strictly positive. */
+export const createGuestPaymentRequestSchema = z.object({
+  month: monthSchema,
+  date: dateSchema,
+  amount: positiveNumberSchema,
+});
+
 export const createBazarEntrySchema = z.object({
   month: monthSchema,
   date: dateSchema,
@@ -201,6 +208,9 @@ export type CreateBazarEntryInput = z.infer<typeof createBazarEntrySchema>;
 export type CreateAdvanceInput = z.infer<typeof createAdvanceSchema>;
 export type CreateEggEntryInput = z.infer<typeof createEggEntrySchema>;
 export type CreateGuestMealInput = z.infer<typeof createGuestMealSchema>;
+export type CreateGuestPaymentRequestInput = z.infer<
+  typeof createGuestPaymentRequestSchema
+>;
 export type CreateMealOffRequestInput = z.infer<typeof createMealOffRequestSchema>;
 export type DecideMealOffRequestInput = z.infer<typeof decideMealOffRequestSchema>;
 export type MarkNotificationReadInput = z.infer<typeof markNotificationReadSchema>;

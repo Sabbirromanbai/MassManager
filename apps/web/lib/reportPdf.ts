@@ -110,15 +110,30 @@ async function captureSheet(sheet: HTMLElement): Promise<HTMLCanvasElement> {
 
     // Explicitly load the Bengali and Latin faces at the weights the sheet
     // uses, then wait for every pending font load before rasterizing.
+    // This preload is best-effort ONLY: FontFaceSet.load() rejects outright
+    // ("A network error occurred") when a font file fails to fetch — flaky
+    // network, cache skew — and that rejection used to abort the whole PDF
+    // even though the capture renders fine with fallback fonts. It is also
+    // time-bounded so a font load that never settles cannot hang the export.
     const sampleTexts = ["বাংলা ৳ ০১২৩", "Mess Manager 0123"];
-    await Promise.all(
-      ["400", "600", "700", "800"].flatMap((weight) =>
-        sampleTexts.map((text) =>
-          doc.fonts.load(`${weight} 16px "Noto Sans Bengali"`, text)
+    const fontPreload = (async () => {
+      await Promise.all(
+        ["400", "600", "700", "800"].flatMap((weight) =>
+          sampleTexts.map((text) =>
+            doc.fonts.load(`${weight} 16px "Noto Sans Bengali"`, text)
+          )
         )
-      )
-    );
-    await doc.fonts.ready;
+      );
+      await doc.fonts.ready;
+    })();
+    await Promise.race([
+      fontPreload,
+      new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 2500);
+      }),
+    ]).catch((error: unknown) => {
+      devLog("report font preload failed; capturing with fallback fonts", error);
+    });
 
     // Size the frame to the full sheet so nothing is laid out clipped.
     iframe.style.height = `${Math.ceil(doc.documentElement.scrollHeight)}px`;

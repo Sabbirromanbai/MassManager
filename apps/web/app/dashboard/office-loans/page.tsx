@@ -15,8 +15,15 @@ import {
   serializeOfficeLoan,
 } from "@/lib/officeLoans";
 import { OfficeLoansClient } from "./OfficeLoansClient";
+import { getCurrentMonth } from "@/lib/manager";
 
-export default async function OfficeLoansPage() {
+interface OfficeLoansPageProps {
+  searchParams: Promise<{ month?: string }>;
+}
+
+export default async function OfficeLoansPage({
+  searchParams,
+}: OfficeLoansPageProps) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) {
     redirect("/sign-in");
@@ -36,6 +43,12 @@ export default async function OfficeLoansPage() {
   const cookieStore = await cookies();
   const lang = (cookieStore.get("lang")?.value as Lang) ?? "bn";
 
+  // Month-wise view: only loans whose date falls inside the selected month
+  // are shown (same ?month= convention as the Bazar/Advance pages). Loan
+  // dates are ISO strings (YYYY-MM-DD), so a string range covers the month.
+  const resolvedSearchParams = await searchParams;
+  const month = resolvedSearchParams.month ?? getCurrentMonth();
+
   let loans: SerializedOfficeLoan[] = [];
   let summary: OfficeLoanSummary = {
     loanCount: 0,
@@ -49,7 +62,10 @@ export default async function OfficeLoansPage() {
     const db = await getDb();
     const docs = await db
       .collection<OfficeLoan>(COLLECTIONS.officeLoans)
-      .find({ memberId: getMemberObjectId(member) })
+      .find({
+        memberId: getMemberObjectId(member),
+        date: { $gte: `${month}-01`, $lte: `${month}-31` },
+      })
       .sort({ createdAt: -1 })
       .toArray();
 
@@ -64,16 +80,17 @@ export default async function OfficeLoansPage() {
       <PageHeader
         titleKey="pages.officeLoans.title"
         subtitleKey="pages.officeLoans.subtitle"
+        month={month}
         currentLang={lang}
         delay={0}
         icon={<Landmark className="size-5" />}
       />
       <OfficeLoansClient
         lang={lang}
+        month={month}
         initialLoans={loans}
         initialSummary={summary}
         initialError={initialError}
-        defaultDate={new Date().toISOString().slice(0, 10)}
       />
     </div>
   );

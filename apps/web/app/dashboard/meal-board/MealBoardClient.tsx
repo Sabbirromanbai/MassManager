@@ -27,12 +27,18 @@ import {
   Check,
   X,
   ShieldCheck,
+  Wallet,
 } from "lucide-react";
 
 export interface GuestEntry {
   date: number;
   meals: number;
   ratePerMeal: number;
+}
+
+export interface GuestPaymentEntry {
+  date: number;
+  amount: number;
 }
 
 type MealCount = 1 | 2;
@@ -50,6 +56,7 @@ interface MealBoardClientProps {
   eggMap: Map<string, number>;
   mealOffRequests: MealOffRequestView[];
   guestEntries: GuestEntry[];
+  guestPayments: GuestPaymentEntry[];
   days: number[];
   canRequestMealOff: boolean;
   today: number;
@@ -61,7 +68,7 @@ const cardClass = "glass-strong rounded-2xl border app-border p-4 md:p-5 transit
 const labelClass =
   "mb-1.5 block text-xs font-medium uppercase tracking-wide app-text-faint";
 const fieldClass =
-  "glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60";
+  "glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors [color-scheme:light] focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60 dark:[color-scheme:dark]";
 const iconWrapBase =
   "flex size-9 shrink-0 items-center justify-center rounded-lg";
 
@@ -112,6 +119,7 @@ export function MealBoardClient({
   eggMap,
   mealOffRequests,
   guestEntries,
+  guestPayments,
   days,
   canRequestMealOff,
   today,
@@ -138,6 +146,13 @@ export function MealBoardClient({
   const [isAddingGuest, setIsAddingGuest] = useState(false);
   const [isRemovingGuest, setIsRemovingGuest] = useState(false);
 
+  const [guestPaymentDate, setGuestPaymentDate] = useState<string>(
+    String(initialDay)
+  );
+  const [guestPaymentAmount, setGuestPaymentAmount] = useState<string>("");
+  const [isAddingGuestPayment, setIsAddingGuestPayment] = useState(false);
+  const [guestPaymentError, setGuestPaymentError] = useState<string>("");
+
   const [requestingMealOff, setRequestingMealOff] = useState(false);
   const [error, setError] = useState<string>("");
   const [eggError, setEggError] = useState<string>("");
@@ -163,6 +178,7 @@ export function MealBoardClient({
     setSelectedDate(String(initialDay));
     setEggDate(String(initialDay));
     setGuestDate(String(initialDay));
+    setGuestPaymentDate(String(initialDay));
   }, [month, mealOffRequests, initialDay]);
 
   const sortedRegularMembers = [...regularMembers].sort((a, b) =>
@@ -223,6 +239,11 @@ export function MealBoardClient({
     (sum, entry) => sum + entry.meals * entry.ratePerMeal,
     0
   );
+  const guestPaidTotal = guestPayments.reduce(
+    (sum, payment) => sum + payment.amount,
+    0
+  );
+  const guestDueAmount = guestTotalAmount - guestPaidTotal;
 
   function toggleMemberSelection(memberId: string) {
     setSelectedMemberIds((previous) =>
@@ -500,6 +521,50 @@ export function MealBoardClient({
       setGuestError(t(lang, "pages.mealBoard.errorGuestNotFound"));
     } finally {
       setIsRemovingGuest(false);
+    }
+  }
+
+  async function handleAddGuestPayment() {
+    const date = Number.parseInt(guestPaymentDate, 10);
+    const amount = Number.parseFloat(guestPaymentAmount);
+
+    if (!Number.isInteger(date)) {
+      setGuestPaymentError(t(lang, "pages.mealBoard.errorGuestPaymentNotManager"));
+      return;
+    }
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setGuestPaymentError(t(lang, "pages.mealBoard.guestPaymentError"));
+      return;
+    }
+
+    setIsAddingGuestPayment(true);
+    setGuestPaymentError("");
+
+    try {
+      const response = await fetch("/api/guest-payments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          month,
+          date,
+          amount,
+        }),
+      });
+
+      if (!response.ok) {
+        setGuestPaymentError(
+          await readServerError(
+            response,
+            t(lang, "pages.mealBoard.errorGuestPaymentNotManager")
+          )
+        );
+        return;
+      }
+      window.location.reload();
+    } catch {
+      setGuestPaymentError(t(lang, "pages.mealBoard.errorGuestPaymentNotManager"));
+    } finally {
+      setIsAddingGuestPayment(false);
     }
   }
 
@@ -1221,52 +1286,176 @@ export function MealBoardClient({
             </div>
           </div>
 
-          {guestEntries.length === 0 ? (
+          {guestEntries.length === 0 && guestPayments.length === 0 ? (
             <p className="rounded-lg border app-border app-surface px-3 py-2 text-sm app-text-faint">
               {t(lang, "pages.mealBoard.guestNoEntries")}
             </p>
           ) : (
             <>
-              <div className="space-y-2">
-                {guestEntries.map((entry) => (
-                  <div
-                    key={entry.date}
-                    className="glass flex flex-col gap-2 rounded-lg p-3 transition-colors hover:app-surface-strong sm:flex-row sm:items-center sm:justify-between"
+              {guestEntries.length > 0 && (
+                <div className="space-y-2">
+                  {guestEntries.map((entry) => (
+                    <div
+                      key={entry.date}
+                      className="glass flex flex-col gap-2 rounded-lg p-3 transition-colors hover:app-surface-strong sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-8 items-center justify-center rounded-full app-tint-amber text-sm font-medium app-text-amber">
+                          {guestMember.name.charAt(0)}
+                        </div>
+                        <div>
+                          <p className="font-medium app-text">
+                            {dateOptionLabel(entry.date)}
+                          </p>
+                          <p className="text-xs app-text-muted">
+                            {entry.meals} {t(lang, "pages.mealBoard.mealsUnit")}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold app-text-amber">
+                          ৳{entry.meals * entry.ratePerMeal}
+                        </p>
+                        <p className="text-xs app-text-faint">
+                          {entry.meals} × ৳{entry.ratePerMeal}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-3 space-y-1.5 rounded-lg border border-amber-400/20 bg-amber-500/10 px-3 py-2 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="app-text-muted">
+                    {t(lang, "pages.mealBoard.guestBilled")}
+                  </span>
+                  <span className="font-semibold app-text-amber">
+                    {guestTotalMeals} {t(lang, "pages.mealBoard.mealsUnit")} · ৳
+                    {guestTotalAmount}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="app-text-muted">
+                    {t(lang, "pages.mealBoard.guestPaid")}
+                  </span>
+                  <span className="font-semibold app-text-emerald">
+                    ৳{guestPaidTotal}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between border-t border-amber-400/20 pt-1.5">
+                  <span className="app-text-muted">
+                    {t(lang, "pages.mealBoard.guestDue")}
+                  </span>
+                  <span
+                    className={cn(
+                      "font-semibold",
+                      guestDueAmount > 0 ? "app-text-danger" : "app-text-emerald"
+                    )}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="flex size-8 items-center justify-center rounded-full app-tint-amber text-sm font-medium app-text-amber">
-                        {guestMember.name.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-medium app-text">
-                          {dateOptionLabel(entry.date)}
-                        </p>
-                        <p className="text-xs app-text-muted">
-                          {entry.meals} {t(lang, "pages.mealBoard.mealsUnit")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-semibold app-text-amber">
-                        ৳{entry.meals * entry.ratePerMeal}
-                      </p>
-                      <p className="text-xs app-text-faint">
-                        {entry.meals} × ৳{entry.ratePerMeal}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                    ৳{guestDueAmount}
+                  </span>
+                </div>
               </div>
 
-              <div className="mt-3 flex items-center justify-between rounded-lg border border-amber-400/20 bg-amber-500/10 px-3 py-2 text-sm">
-                <span className="app-text-muted">
-                  {t(lang, "pages.mealBoard.guestTotal")}
-                </span>
-                <span className="font-semibold app-text-amber">
-                  {guestTotalMeals} {t(lang, "pages.mealBoard.mealsUnit")} · ৳
-                  {guestTotalAmount}
-                </span>
-              </div>
+              {guestPayments.length > 0 && (
+                <div className="mt-3">
+                  <p className="mb-1.5 text-xs font-medium uppercase tracking-wide app-text-faint">
+                    {t(lang, "pages.mealBoard.guestPaymentsList")}
+                  </p>
+                  <div className="space-y-1.5">
+                    {guestPayments.map((payment, index) => (
+                      <div
+                        key={`${payment.date}-${index}`}
+                        className="glass flex items-center justify-between rounded-lg px-3 py-2 text-sm"
+                      >
+                        <span className="app-text">
+                          {dateOptionLabel(payment.date)}
+                        </span>
+                        <span className="font-semibold app-text-emerald">
+                          ৳{payment.amount}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {isManager && (
+                <div className="mt-4 border-t app-border pt-3">
+                  <p className="mb-2 text-sm font-semibold app-text">
+                    {t(lang, "pages.mealBoard.guestPaymentTitle")}
+                  </p>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <div className="min-w-0 flex-1">
+                      <label htmlFor="guest-payment-date" className={labelClass}>
+                        {t(lang, "pages.mealBoard.dateLabel")}
+                      </label>
+                      <select
+                        id="guest-payment-date"
+                        value={guestPaymentDate}
+                        onChange={(event) =>
+                          setGuestPaymentDate(event.target.value)
+                        }
+                        className={fieldClass}
+                        disabled={isAddingGuestPayment}
+                      >
+                        {days.map((day) => (
+                          <option key={day} value={String(day)}>
+                            {dateOptionLabel(day)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="w-full sm:w-36">
+                      <label htmlFor="guest-payment-amount" className={labelClass}>
+                        {t(lang, "pages.mealBoard.guestPaymentAmount")}
+                      </label>
+                      <input
+                        id="guest-payment-amount"
+                        type="number"
+                        inputMode="decimal"
+                        min={1}
+                        value={guestPaymentAmount}
+                        onChange={(event) =>
+                          setGuestPaymentAmount(event.target.value)
+                        }
+                        className={fieldClass}
+                        placeholder="৳"
+                        disabled={isAddingGuestPayment}
+                      />
+                    </div>
+
+                    <Button
+                      className="app-primary-button h-12 flex-1 px-5 sm:h-10 sm:flex-none"
+                      onClick={handleAddGuestPayment}
+                      disabled={isAddingGuestPayment}
+                    >
+                      {isAddingGuestPayment ? (
+                        <span className="app-spinner" aria-hidden="true" />
+                      ) : (
+                        <Wallet className="size-4" />
+                      )}
+                      <span>
+                        {isAddingGuestPayment
+                          ? "..."
+                          : t(lang, "pages.mealBoard.guestPaymentButton")}
+                      </span>
+                    </Button>
+                  </div>
+
+                  {guestPaymentError && (
+                    <p
+                      role="alert"
+                      aria-live="assertive"
+                      className="mt-3 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm app-text-danger"
+                    >
+                      {guestPaymentError}
+                    </p>
+                  )}
+                </div>
+              )}
             </>
           )}
         </section>
@@ -1515,8 +1704,17 @@ export function MealBoardClient({
               <p className="app-text-muted">
                 {t(lang, "pages.mealBoard.mealOffButton")}
               </p>
-              <Button
-                className="app-primary-button w-full"
+              {/*
+                Deliberately NOT the shared Button: its base style fades
+                disabled buttons to 50% opacity, which washed this button
+                out to a pale bar with unreadable white text in light mode
+                (it is disabled whenever the 10 AM cutoff has passed).
+                These explicit theme-aware colors keep every state
+                readable in both themes, with no opacity fade.
+              */}
+              <button
+                type="button"
+                className="app-button-motion inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 disabled:cursor-not-allowed disabled:border-emerald-700/30 disabled:bg-emerald-700/10 disabled:text-emerald-900 disabled:shadow-none dark:border-emerald-400 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 dark:disabled:border-emerald-300/30 dark:disabled:bg-emerald-300/10 dark:disabled:text-emerald-100"
                 onClick={handleMealOffRequest}
                 disabled={requestingMealOff || !canRequestMealOff}
               >
@@ -1525,7 +1723,7 @@ export function MealBoardClient({
                 ) : (
                   t(lang, "pages.mealBoard.mealOffButton")
                 )}
-              </Button>
+              </button>
               {!canRequestMealOff && (
                 <p className="text-sm app-text-danger">
                   {t(lang, "pages.mealBoard.mealOffTimeOver")}

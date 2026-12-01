@@ -7,6 +7,7 @@ export const COLLECTIONS = {
   advances: "advances",
   eggEntries: "eggEntries",
   guestMeals: "guestMeals",
+  guestPayments: "guestPayments",
   mealOffRequests: "mealOffRequests",
   months: "months",
   officeLoans: "officeLoans",
@@ -77,6 +78,21 @@ export interface GuestMeal {
   date: number;
   meals: number;
   ratePerMeal: number;
+  createdAt: Date;
+}
+
+/**
+ * A payment collected from the guest against their billed meals. Payments
+ * only reduce the guest's displayed due (billed − paid); they never enter
+ * the meal-rate formula, which subtracts the billed amount.
+ */
+export interface GuestPayment {
+  _id?: ObjectId;
+  guestName: string;
+  month: string;
+  date: number;
+  amount: number;
+  createdBy: ObjectId;
   createdAt: Date;
 }
 

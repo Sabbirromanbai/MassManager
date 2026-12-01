@@ -7,7 +7,7 @@ import { getOrLinkMember, isCurrentManagerMember } from "@/lib/currentMember";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { MealBoardClient } from "./MealBoardClient";
 import { Lang, t } from "@/lib/lang";
-import { EggEntry, GuestMeal, MealOffRequest, Member } from "@/lib/models";
+import { EggEntry, GuestMeal, GuestPayment, MealOffRequest, Member } from "@/lib/models";
 import { toPublicMember } from "@/lib/memberView";
 import {
   type MealOffRequestView,
@@ -54,6 +54,7 @@ export default async function MealBoardPage({ searchParams }: MealBoardPageProps
   const eggEntries = db.collection("eggEntries");
   const mealOffRequestCollection = db.collection("mealOffRequests");
   const guestMeals = db.collection("guestMeals");
+  const guestPaymentsCollection = db.collection("guestPayments");
 
   const allMembers = await members
     .find({ isActive: true })
@@ -72,7 +73,7 @@ export default async function MealBoardPage({ searchParams }: MealBoardPageProps
   const memberObjectIds = toObjectIds(regularMembers.map((m) => m._id));
   const eggMemberObjectIds = toObjectIds(eggOnlyMembers.map((m) => m._id));
 
-  const [mealsData, eggEntriesData, mealOffRequestsData, guestMealsData] = await Promise.all([
+  const [mealsData, eggEntriesData, mealOffRequestsData, guestMealsData, guestPaymentsData] = await Promise.all([
     meals
       .find({ month, memberId: { $in: memberObjectIds } })
       .toArray() as Promise<{ memberId: ObjectId; date: number; count: number; _id: ObjectId }[]>,
@@ -87,6 +88,10 @@ export default async function MealBoardPage({ searchParams }: MealBoardPageProps
       .find({ month })
       .sort({ date: 1 })
       .toArray() as Promise<GuestMeal[]>,
+    guestPaymentsCollection
+      .find({ month })
+      .sort({ date: 1, createdAt: 1 })
+      .toArray() as Promise<GuestPayment[]>,
   ]);
 
   const mealsMap = new Map<string, number>();
@@ -113,6 +118,11 @@ export default async function MealBoardPage({ searchParams }: MealBoardPageProps
     date: entry.date,
     meals: entry.meals,
     ratePerMeal: entry.ratePerMeal,
+  }));
+
+  const guestPayments = guestPaymentsData.map((payment) => ({
+    date: payment.date,
+    amount: payment.amount,
   }));
 
   const parts = month.split("-");
@@ -159,6 +169,7 @@ export default async function MealBoardPage({ searchParams }: MealBoardPageProps
         eggMap={eggMap}
         mealOffRequests={mealOffRequests}
         guestEntries={guestEntries}
+        guestPayments={guestPayments}
         days={days}
         canRequestMealOff={canRequestMealOff}
         today={today}

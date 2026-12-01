@@ -47,10 +47,10 @@ interface OfficeLoanSummaryView {
 
 interface OfficeLoansClientProps {
   lang: Lang;
+  month: string;
   initialLoans: OfficeLoanView[];
   initialSummary: OfficeLoanSummaryView;
   initialError: string;
-  defaultDate: string;
 }
 
 interface LoanFormState {
@@ -70,6 +70,14 @@ const iconButtonClass =
 
 function emptyForm(defaultDate: string): LoanFormState {
   return { amount: "", date: defaultDate, note: "" };
+}
+
+function daysInMonth(month: string): number {
+  const parts = month.split("-");
+  const year = Number(parts[0]);
+  const monthNum = Number(parts[1]);
+  if (!Number.isInteger(year) || !Number.isInteger(monthNum)) return 30;
+  return new Date(year, monthNum, 0).getDate();
 }
 
 async function readServerError(
@@ -182,11 +190,21 @@ function SummaryCard({ title, value, icon, tint, delay }: SummaryCardProps) {
 
 export function OfficeLoansClient({
   lang,
+  month,
   initialLoans,
   initialSummary,
   initialError,
-  defaultDate,
 }: OfficeLoansClientProps) {
+  // Same initial-day rule as Bazar/Advance: today when it falls inside the
+  // selected month, otherwise the month's first day — form dates always
+  // start inside the month being viewed. Derived client-side so "today"
+  // matches the viewer's clock, not the server's.
+  const dayCount = daysInMonth(month);
+  const todayDay = new Date().getDate();
+  const initialDay =
+    todayDay >= 1 && todayDay <= dayCount ? todayDay : 1;
+  const defaultDate = `${month}-${String(initialDay).padStart(2, "0")}`;
+
   const [loans, setLoans] = useState<OfficeLoanView[]>(initialLoans);
   const [summary, setSummary] = useState<OfficeLoanSummaryView>(initialSummary);
   const [loading, setLoading] = useState(false);
@@ -201,6 +219,19 @@ export function OfficeLoansClient({
       });
     }
   }, [initialError, lang, toast]);
+
+  // Month changes arrive as new props through client navigation, but the
+  // loans/summary/form state is only initialized on mount — re-sync it
+  // whenever the month changes (same pattern as BazarClient/AdvanceClient)
+  // so the list and totals never show the previous month's loans.
+  useEffect(() => {
+    setLoans(initialLoans);
+    setSummary(initialSummary);
+    setLoanForm(emptyForm(defaultDate));
+    setEditingId(null);
+    setRepaymentForms({});
+    setError(initialError);
+  }, [month, initialLoans, initialSummary, initialError, defaultDate]);
 
   const [loanForm, setLoanForm] = useState<LoanFormState>(emptyForm(defaultDate));
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -261,10 +292,13 @@ export function OfficeLoansClient({
     setLoading(true);
 
     try {
-      const response = await fetch("/api/office-loans", {
-        method: "GET",
-        cache: "no-store",
-      });
+      const response = await fetch(
+        `/api/office-loans?month=${encodeURIComponent(month)}`,
+        {
+          method: "GET",
+          cache: "no-store",
+        }
+      );
       if (!response.ok) {
         throw new Error(
           await readServerError(

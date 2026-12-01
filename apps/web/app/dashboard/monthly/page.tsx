@@ -63,6 +63,7 @@ export default async function MonthlyPage({ searchParams }: MonthlyPageProps) {
     eggCost: m.eggCost,
     guestMeals: m.guestMeals,
     guestCost: m.guestCost,
+    guestPaid: m.guestPaid,
     advance: m.advance,
     due: m.due,
   }));

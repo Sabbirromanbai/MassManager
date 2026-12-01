@@ -1,6 +1,6 @@
 import { Db, ObjectId, Collection } from "mongodb";
 import { getDb } from "./db";
-import { EggEntry, GuestMeal, Member, MemberType } from "./models";
+import { EggEntry, GuestMeal, GuestPayment, Member, MemberType } from "./models";
 import { calculateMealRate } from "./mealRate";
 import { EGG_PRICE_PER_PIECE, GUEST_RATE_PER_MEAL } from "./mealBoard";
 
@@ -301,6 +301,8 @@ export interface MemberSettlement {
   eggCost: number;
   guestMeals: number;
   guestCost: number;
+  /** Payments collected from the guest this month; reduces only the due. */
+  guestPaid: number;
   advance: number;
   due: number;
 }
@@ -325,6 +327,7 @@ export async function getMonthlySettlement(
   const advanceCollection = db.collection("advances");
   const eggCollection = db.collection<EggEntry>("eggEntries");
   const guestCollection = db.collection<GuestMeal>("guestMeals");
+  const guestPaymentCollection = db.collection<GuestPayment>("guestPayments");
 
   // The member list is independent of the totals below, so it runs in the
   // same concurrent batch instead of blocking them.
@@ -337,6 +340,7 @@ export async function getMonthlySettlement(
     advancesByMember,
     eggEntries,
     guestEntries,
+    guestPayments,
   ] = await Promise.all([
     memberCollection
       .find({ isActive: true })
@@ -354,6 +358,9 @@ export async function getMonthlySettlement(
       .toArray(),
     eggCollection.find({ month }).toArray(),
     guestCollection.find({ month }).toArray(),
+    guestPaymentCollection
+      .find({ month }, { projection: { guestName: 1, amount: 1 } })
+      .toArray(),
   ]);
 
   const mealMap = new Map(
@@ -389,6 +396,14 @@ export async function getMonthlySettlement(
     );
   }
 
+  const guestPaidByName = new Map<string, number>();
+  for (const payment of guestPayments) {
+    guestPaidByName.set(
+      payment.guestName,
+      (guestPaidByName.get(payment.guestName) ?? 0) + payment.amount
+    );
+  }
+
   const memberSettlements: MemberSettlement[] = members.map((member) => {
     const id = member._id!.toString();
     const type = member.type;
@@ -401,6 +416,7 @@ export async function getMonthlySettlement(
     let eggCost = 0;
     let guestMeals = 0;
     let guestCost = 0;
+    let guestPaid = 0;
 
     if (type === "regular") {
       meals = mealMap.get(id) ?? 0;
@@ -411,10 +427,14 @@ export async function getMonthlySettlement(
     } else if (type === "guest") {
       guestMeals = guestMealsByName.get(member.name) ?? 0;
       guestCost = guestMeals * GUEST_RATE_PER_MEAL;
+      guestPaid = guestPaidByName.get(member.name) ?? 0;
     }
 
     const cost = mealCost + eggCost + guestCost;
-    const due = cost - advance;
+    // For the guest, collected payments settle the bill just like advances
+    // do for regular members: due is billed − paid. The meal rate itself is
+    // untouched — it is computed from the billed amount above.
+    const due = cost - advance - guestPaid;
 
     return {
       memberId: id,
@@ -426,6 +446,7 @@ export async function getMonthlySettlement(
       eggCost,
       guestMeals,
       guestCost,
+      guestPaid,
       advance,
       due,
     };

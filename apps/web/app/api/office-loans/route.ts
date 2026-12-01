@@ -30,16 +30,30 @@ function invalidRequest(message: string): NextResponse {
   return NextResponse.json({ error: message }, { status: 400 });
 }
 
-/** Manager-only. Returns the current manager's loans with their balances; no member data is exposed. */
-export async function GET() {
+/**
+ * Manager-only. Returns the current manager's loans with their balances; no
+ * member data is exposed. An optional ?month=YYYY-MM limits the result to
+ * loans dated inside that month (the dashboard's month-wise view); without
+ * it every loan is returned.
+ */
+export async function GET(request: NextRequest) {
   try {
     const authResult = await requireCurrentManager();
     if (authResult.status !== "ok") return managerAuthErrorResponse(authResult);
 
+    const monthParam = request.nextUrl.searchParams.get("month");
+    const month =
+      monthParam && /^\d{4}-\d{2}$/.test(monthParam) ? monthParam : null;
+
     const db = await getDb();
     const loans = await db
       .collection<OfficeLoan>(COLLECTIONS.officeLoans)
-      .find({ memberId: getMemberObjectId(authResult.member) })
+      .find({
+        memberId: getMemberObjectId(authResult.member),
+        ...(month
+          ? { date: { $gte: `${month}-01`, $lte: `${month}-31` } }
+          : {}),
+      })
       .sort({ createdAt: -1 })
       .toArray();
 
