@@ -52,9 +52,41 @@ export function NotificationBell({
   const pathname = usePathname();
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  // Mobile variant only: the panel is portaled to <body> and fixed just
-  // below the app bar; this is the measured app-bar bottom (+ 8px gap).
-  const [panelTop, setPanelTop] = useState(120);
+  // Both variants portal the panel to <body> with fixed positioning, so
+  // it needs measured viewport coordinates: for mobile, the top is the
+  // app-bar bottom (+ 8px gap); for header, the top/right (or left, when
+  // clamped) come from the bell container's bounding rect at open time.
+  const [panelPos, setPanelPos] = useState<{
+    top: number;
+    right: number | null;
+    left: number | null;
+  }>({ top: 120, right: null, left: null });
+
+  const measurePanel = useCallback(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    if (variant === "mobile") {
+      // Anchor just below the whole app bar: the bell sits in the bar's
+      // first row, above the month row.
+      const header = container.closest("header");
+      setPanelPos({
+        top: header ? header.getBoundingClientRect().bottom + 8 : 120,
+        right: null,
+        left: null,
+      });
+      return;
+    }
+    const rect = container.getBoundingClientRect();
+    const width = Math.min(352, window.innerWidth - 24);
+    const right = Math.max(0, window.innerWidth - rect.right);
+    // Right-align the panel to the bell, but never push it off the left
+    // edge of a narrow window — clamp to a 12px left margin instead.
+    if (window.innerWidth - right - width < 12) {
+      setPanelPos({ top: rect.bottom + 8, right: null, left: 12 });
+    } else {
+      setPanelPos({ top: rect.bottom + 8, right, left: null });
+    }
+  }, [variant]);
 
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<SerializedNotification[]>(
@@ -163,11 +195,13 @@ export function NotificationBell({
 
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", measurePanel);
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", measurePanel);
     };
-  }, [open]);
+  }, [open, measurePanel]);
 
 
   async function enablePush() {
@@ -257,12 +291,17 @@ export function NotificationBell({
       ? "h-9 w-9 rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20"
       : "h-9 w-9 rounded-full app-surface-strong app-border app-text hover:app-surface-hover";
 
-  // The mobile panel is portaled to <body>: inside the app bar it would
-  // inherit the bar's forced dark theme (near-transparent glass, light
-  // text) and the bar's backdrop-filter containing block, which left it
-  // shifted off-screen and unreadable over the light page. Portaled, it
-  // uses the page theme and true viewport coordinates. The header variant
-  // keeps the original right-anchored absolute dropdown.
+  // The panel is portaled to <body> for BOTH variants: in place it would
+  // inherit the forced dark theme of the emerald chrome it lives in (the
+  // mobile app bar and the desktop header panels carry .dark in both app
+  // themes), whose glass tokens are near-transparent with light text —
+  // washed out and unreadable over the light page — and an ancestor's
+  // backdrop-filter/transform containing block also breaks in-place
+  // positioning. Portaled, it resolves the page (html-level) theme and
+  // true viewport coordinates. Its background is the fully opaque bg-card
+  // token (the same solid-surface pattern as the toast), not the
+  // translucent glass-strong, so page content never bleeds through and
+  // the app-text/app-text-muted items stay high-contrast in both themes.
   const panel = open ? (
     <div
       ref={panelRef}
@@ -270,10 +309,18 @@ export function NotificationBell({
       aria-label={t(lang, "notifications.title")}
       className={
         variant === "mobile"
-          ? "glass-strong fixed inset-x-3 z-50 flex max-h-[min(70vh,32rem)] flex-col overflow-hidden rounded-2xl border app-border shadow-2xl"
-          : "glass-strong absolute right-0 top-full z-50 mt-2 flex max-h-[min(70vh,32rem)] w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border app-border shadow-2xl"
+          ? "fixed inset-x-3 z-50 flex max-h-[min(70vh,32rem)] flex-col overflow-hidden rounded-2xl border app-border bg-card shadow-2xl"
+          : "fixed z-50 flex max-h-[min(70vh,32rem)] w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border app-border bg-card shadow-2xl"
       }
-      style={variant === "mobile" ? { top: panelTop } : undefined}
+      style={
+        variant === "mobile"
+          ? { top: panelPos.top }
+          : {
+              top: panelPos.top,
+              right: panelPos.right ?? undefined,
+              left: panelPos.left ?? undefined,
+            }
+      }
     >
       <div className="flex items-center justify-between gap-2 border-b app-border px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
@@ -400,14 +447,7 @@ export function NotificationBell({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => {
-          if (!open && variant === "mobile") {
-            // Anchor the portaled panel just below the whole app bar: the
-            // bell sits in the bar's first row, above the month row.
-            const header = containerRef.current?.closest("header");
-            setPanelTop(
-              header ? header.getBoundingClientRect().bottom + 8 : 120
-            );
-          }
+          if (!open) measurePanel();
           setOpen((previous) => !previous);
         }}
       >
@@ -422,11 +462,7 @@ export function NotificationBell({
         )}
       </Button>
 
-      {variant === "mobile"
-        ? panel
-          ? createPortal(panel, document.body)
-          : null
-        : panel}
+      {panel ? createPortal(panel, document.body) : null}
     </div>
   );
 }
