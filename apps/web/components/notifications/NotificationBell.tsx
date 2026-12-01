@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "cn";
 import { Button } from "@workspace/ui/components/button";
@@ -50,6 +51,10 @@ export function NotificationBell({
   const router = useRouter();
   const pathname = usePathname();
   const containerRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  // Mobile variant only: the panel is portaled to <body> and fixed just
+  // below the app bar; this is the measured app-bar bottom (+ 8px gap).
+  const [panelTop, setPanelTop] = useState(120);
 
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<SerializedNotification[]>(
@@ -144,7 +149,11 @@ export function NotificationBell({
     if (!open) return;
 
     function handlePointerDown(event: PointerEvent) {
-      if (!containerRef.current?.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (
+        !containerRef.current?.contains(target) &&
+        !panelRef.current?.contains(target)
+      ) {
         setOpen(false);
       }
     }
@@ -248,6 +257,139 @@ export function NotificationBell({
       ? "h-9 w-9 rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20"
       : "h-9 w-9 rounded-full app-surface-strong app-border app-text hover:app-surface-hover";
 
+  // The mobile panel is portaled to <body>: inside the app bar it would
+  // inherit the bar's forced dark theme (near-transparent glass, light
+  // text) and the bar's backdrop-filter containing block, which left it
+  // shifted off-screen and unreadable over the light page. Portaled, it
+  // uses the page theme and true viewport coordinates. The header variant
+  // keeps the original right-anchored absolute dropdown.
+  const panel = open ? (
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-label={t(lang, "notifications.title")}
+      className={
+        variant === "mobile"
+          ? "glass-strong fixed inset-x-3 z-50 flex max-h-[min(70vh,32rem)] flex-col overflow-hidden rounded-2xl border app-border shadow-2xl"
+          : "glass-strong absolute right-0 top-full z-50 mt-2 flex max-h-[min(70vh,32rem)] w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border app-border shadow-2xl"
+      }
+      style={variant === "mobile" ? { top: panelTop } : undefined}
+    >
+      <div className="flex items-center justify-between gap-2 border-b app-border px-4 py-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <Bell className="size-4 shrink-0 app-text-emerald" />
+          <h3 className="truncate text-sm font-semibold app-text">
+            {t(lang, "notifications.title")}
+          </h3>
+          {unreadCount > 0 && (
+            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold app-text-emerald">
+              {unreadCount}
+            </span>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          {!pushEnabled && <Button type="button" variant="ghost" size="sm" className="text-xs app-text-emerald" onClick={() => void enablePush()} disabled={pushBusy}>{pushBusy ? "Enabling…" : "Enable push"}</Button>}
+          {unreadCount > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-8 rounded-lg app-text-muted transition-colors hover:app-surface-strong hover:app-text disabled:opacity-50"
+              onClick={() => void handleMarkAll()}
+              disabled={markingAll}
+              aria-label={t(lang, "notifications.markAllRead")}
+              title={t(lang, "notifications.markAllRead")}
+            >
+              {markingAll ? (
+                <span className="app-spinner" aria-hidden="true" />
+              ) : (
+                <CheckCheck className="size-4" />
+              )}
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8 rounded-lg app-text-muted transition-colors hover:app-surface-strong hover:app-text"
+            onClick={() => setOpen(false)}
+            aria-label={t(lang, "notifications.close")}
+          >
+            <X className="size-4" />
+          </Button>
+        </div>
+      </div>
+
+      {error && (
+        <div className="border-b border-red-500/20 bg-red-500/10 px-4 py-2">
+          <p role="alert" aria-live="assertive" className="text-xs app-text-danger">
+            {error}
+          </p>
+          <button
+            type="button"
+            onClick={() => void loadNotifications()}
+            className="mt-1 text-xs font-semibold app-text-emerald hover:underline"
+          >
+            {t(lang, "notifications.retry")}
+          </button>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="flex items-center justify-center gap-2 px-4 py-10 text-sm app-text-muted">
+          <span className="app-spinner" aria-hidden="true" />
+          {t(lang, "notifications.loading")}
+        </div>
+      ) : notifications.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+          <div className="flex size-11 items-center justify-center rounded-xl app-icon-emerald">
+            <Inbox className="size-5" />
+          </div>
+          <p className="text-sm font-medium app-text">
+            {t(lang, "notifications.empty")}
+          </p>
+        </div>
+      ) : (
+        <ul className="overflow-y-auto">
+          {notifications.map((notification) => (
+            <li key={notification.id} className="border-b app-border last:border-b-0">
+              <button
+                type="button"
+                onClick={() => void handleNotificationClick(notification)}
+                disabled={markingId === notification.id}
+                className={cn(
+                  "flex w-full gap-3 px-4 py-3 text-left transition-colors hover:app-surface-strong disabled:opacity-60",
+                  !notification.readAt && "bg-emerald-500/5"
+                )}
+              >
+                <span className="mt-1.5 flex w-2 shrink-0 justify-center">
+                  {notification.readAt ? (
+                    <Check className="size-3 app-text-faint" />
+                  ) : (
+                    <span className="size-2 rounded-full bg-emerald-400" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="truncate text-sm font-semibold app-text">
+                      {notification.title}
+                    </span>
+                    <span className="shrink-0 text-[10px] app-text-faint">
+                      {formatTime(notification.createdAt, lang)}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-xs leading-relaxed app-text-muted">
+                    {notification.message}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  ) : null;
+
   return (
     <div ref={containerRef} className="relative">
       <Button
@@ -257,7 +399,17 @@ export function NotificationBell({
         aria-label={t(lang, "notifications.bellLabel")}
         aria-expanded={open}
         aria-haspopup="dialog"
-        onClick={() => setOpen((previous) => !previous)}
+        onClick={() => {
+          if (!open && variant === "mobile") {
+            // Anchor the portaled panel just below the whole app bar: the
+            // bell sits in the bar's first row, above the month row.
+            const header = containerRef.current?.closest("header");
+            setPanelTop(
+              header ? header.getBoundingClientRect().bottom + 8 : 120
+            );
+          }
+          setOpen((previous) => !previous);
+        }}
       >
         <Bell className="size-5" />
         {unreadCount > 0 && (
@@ -270,126 +422,11 @@ export function NotificationBell({
         )}
       </Button>
 
-      {open && (
-        <div
-          role="dialog"
-          aria-label={t(lang, "notifications.title")}
-          className="glass-strong absolute right-0 top-full z-50 mt-2 flex max-h-[min(70vh,32rem)] w-[min(22rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border app-border shadow-2xl"
-        >
-          <div className="flex items-center justify-between gap-2 border-b app-border px-4 py-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <Bell className="size-4 shrink-0 app-text-emerald" />
-              <h3 className="truncate text-sm font-semibold app-text">
-                {t(lang, "notifications.title")}
-              </h3>
-              {unreadCount > 0 && (
-                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold app-text-emerald">
-                  {unreadCount}
-                </span>
-              )}
-            </div>
-            <div className="flex shrink-0 items-center gap-1">
-              {!pushEnabled && <Button type="button" variant="ghost" size="sm" className="text-xs app-text-emerald" onClick={() => void enablePush()} disabled={pushBusy}>{pushBusy ? "Enabling…" : "Enable push"}</Button>}
-              {unreadCount > 0 && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-8 rounded-lg app-text-muted transition-colors hover:app-surface-strong hover:app-text disabled:opacity-50"
-                  onClick={() => void handleMarkAll()}
-                  disabled={markingAll}
-                  aria-label={t(lang, "notifications.markAllRead")}
-                  title={t(lang, "notifications.markAllRead")}
-                >
-                  {markingAll ? (
-                    <span className="app-spinner" aria-hidden="true" />
-                  ) : (
-                    <CheckCheck className="size-4" />
-                  )}
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-8 rounded-lg app-text-muted transition-colors hover:app-surface-strong hover:app-text"
-                onClick={() => setOpen(false)}
-                aria-label={t(lang, "notifications.close")}
-              >
-                <X className="size-4" />
-              </Button>
-            </div>
-          </div>
-
-          {error && (
-            <div className="border-b border-red-500/20 bg-red-500/10 px-4 py-2">
-              <p role="alert" aria-live="assertive" className="text-xs app-text-danger">
-                {error}
-              </p>
-              <button
-                type="button"
-                onClick={() => void loadNotifications()}
-                className="mt-1 text-xs font-semibold app-text-emerald hover:underline"
-              >
-                {t(lang, "notifications.retry")}
-              </button>
-            </div>
-          )}
-
-          {loading ? (
-            <div className="flex items-center justify-center gap-2 px-4 py-10 text-sm app-text-muted">
-              <span className="app-spinner" aria-hidden="true" />
-              {t(lang, "notifications.loading")}
-            </div>
-          ) : notifications.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-              <div className="flex size-11 items-center justify-center rounded-xl app-icon-emerald">
-                <Inbox className="size-5" />
-              </div>
-              <p className="text-sm font-medium app-text">
-                {t(lang, "notifications.empty")}
-              </p>
-            </div>
-          ) : (
-            <ul className="overflow-y-auto">
-              {notifications.map((notification) => (
-                <li key={notification.id} className="border-b app-border last:border-b-0">
-                  <button
-                    type="button"
-                    onClick={() => void handleNotificationClick(notification)}
-                    disabled={markingId === notification.id}
-                    className={cn(
-                      "flex w-full gap-3 px-4 py-3 text-left transition-colors hover:app-surface-strong disabled:opacity-60",
-                      !notification.readAt && "bg-emerald-500/5"
-                    )}
-                  >
-                    <span className="mt-1.5 flex w-2 shrink-0 justify-center">
-                      {notification.readAt ? (
-                        <Check className="size-3 app-text-faint" />
-                      ) : (
-                        <span className="size-2 rounded-full bg-emerald-400" />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-start justify-between gap-2">
-                        <span className="truncate text-sm font-semibold app-text">
-                          {notification.title}
-                        </span>
-                        <span className="shrink-0 text-[10px] app-text-faint">
-                          {formatTime(notification.createdAt, lang)}
-                        </span>
-                      </span>
-                      <span className="mt-1 block text-xs leading-relaxed app-text-muted">
-                        {notification.message}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      {variant === "mobile"
+        ? panel
+          ? createPortal(panel, document.body)
+          : null
+        : panel}
     </div>
   );
 }
