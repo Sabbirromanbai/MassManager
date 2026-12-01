@@ -20,6 +20,7 @@ import {
   buildWhatsappSummary,
 } from "@/lib/whatsappShare";
 import { formatBangladeshMobile, normalizeBangladeshMobile } from "@/lib/phone";
+import { EGG_PRICE_PER_PIECE } from "@/lib/mealBoard";
 
 import {
   UtensilsCrossed,
@@ -87,6 +88,12 @@ function formatAmount(value: number, lang: Lang): string {
     currency: "BDT",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
+  }).format(value);
+}
+
+function formatCount(value: number, lang: Lang): string {
+  return new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US", {
+    maximumFractionDigits: 0,
   }).format(value);
 }
 
@@ -851,6 +858,45 @@ function MemberReportSheet({
   const dueTone: StatTone =
     due > 0 ? "danger" : due < 0 ? "emerald" : "faint";
 
+  // Egg-only members (e.g. Rana Bai) get the dedicated egg sheet: header
+  // plus five egg stat cards, with none of the regular report's lower
+  // sections or footer. All figures come straight from the settlement —
+  // eggCost is pieces × EGG_PRICE_PER_PIECE and due is eggCost − advance.
+  const isEggReport = memberType === "eggOnly";
+
+  const eggStats = [
+    {
+      label: t(lang, "pages.memberReport.totalEggs"),
+      value: formatCount(eggPieces, lang),
+      tone: "emerald" as StatTone,
+      icon: <UtensilsCrossed />,
+    },
+    {
+      label: t(lang, "pages.memberReport.eggPricePerPiece"),
+      value: money(EGG_PRICE_PER_PIECE),
+      tone: "orange" as StatTone,
+      icon: <Scale />,
+    },
+    {
+      label: t(lang, "pages.monthly.eggCost"),
+      value: money(eggCost),
+      tone: "emerald" as StatTone,
+      icon: <Receipt />,
+    },
+    {
+      label: t(lang, "pages.monthly.advance"),
+      value: money(advance),
+      tone: "emerald" as StatTone,
+      icon: <Wallet />,
+    },
+    {
+      label: t(lang, "pages.monthly.due"),
+      value: money(due),
+      tone: dueTone,
+      icon: <TrendingUp />,
+    },
+  ];
+
   const stats = [
     {
       label: t(lang, "pages.memberReport.totalMeals"),
@@ -932,7 +978,7 @@ function MemberReportSheet({
 
         <div className="mr-body">
           <div className="mr-stats">
-            {stats.map((stat) => (
+            {(isEggReport ? eggStats : stats).map((stat) => (
               <div key={stat.label} className="mr-stat">
                 <div
                   className="mr-stat-icon"
@@ -948,38 +994,42 @@ function MemberReportSheet({
             ))}
           </div>
 
-          <div className="mr-sections">
-            <section className="mr-section">
-              <h3 className="mr-section-title">
-                {t(lang, "pages.memberReport.details")}
-              </h3>
-              {detailRows.map((row) => (
-                <div key={row.label} className="mr-row">
-                  <span className="mr-row-label">{row.label}</span>
-                  <span className="mr-row-value">{row.value}</span>
-                </div>
-              ))}
-            </section>
+          {!isEggReport && (
+            <>
+              <div className="mr-sections">
+                <section className="mr-section">
+                  <h3 className="mr-section-title">
+                    {t(lang, "pages.memberReport.details")}
+                  </h3>
+                  {detailRows.map((row) => (
+                    <div key={row.label} className="mr-row">
+                      <span className="mr-row-label">{row.label}</span>
+                      <span className="mr-row-value">{row.value}</span>
+                    </div>
+                  ))}
+                </section>
 
-            {loanRows.length > 0 && (
-              <section className="mr-section">
-                <h3 className="mr-section-title">
-                  {t(lang, "pages.memberReport.officeLoan")}
-                </h3>
-                {loanRows.map((row) => (
-                  <div key={row.label} className="mr-row">
-                    <span className="mr-row-label">{row.label}</span>
-                    <span className="mr-row-value">{row.value}</span>
-                  </div>
-                ))}
-              </section>
-            )}
-          </div>
+                {loanRows.length > 0 && (
+                  <section className="mr-section">
+                    <h3 className="mr-section-title">
+                      {t(lang, "pages.memberReport.officeLoan")}
+                    </h3>
+                    {loanRows.map((row) => (
+                      <div key={row.label} className="mr-row">
+                        <span className="mr-row-label">{row.label}</span>
+                        <span className="mr-row-value">{row.value}</span>
+                      </div>
+                    ))}
+                  </section>
+                )}
+              </div>
 
-          <div className="mr-footer">
-            <span>Mess Manager</span>
-            <span>{month}</span>
-          </div>
+              <div className="mr-footer">
+                <span>Mess Manager</span>
+                <span>{month}</span>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </>

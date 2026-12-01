@@ -281,12 +281,12 @@ function StatCard({ title, value, icon, iconTint, variant, delay = 0 }: StatCard
         variant === "negative" && "border-red-500/30"
       )}
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-center">
         <div className={`flex size-10 items-center justify-center rounded-xl ${tintClass}`}>
           {icon}
         </div>
       </div>
-      <div className="mt-4">
+      <div className="mt-4 text-center">
         <p className="text-xs font-medium uppercase tracking-wide app-text-muted">
           {title}
         </p>

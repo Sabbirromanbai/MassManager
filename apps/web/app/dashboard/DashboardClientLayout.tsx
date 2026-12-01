@@ -42,7 +42,7 @@ export function DashboardClientLayout({
               <div
                 className="absolute inset-0 bg-[url('/background.jpg')] bg-cover bg-center bg-no-repeat"
               />
-              <div className="absolute inset-0 bg-gradient-to-br from-white/95 via-white/90 to-emerald-50/95 dark:from-black/85 dark:via-black/80 dark:to-emerald-950/75" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[#fcfbf7]/95 via-[#f7f5ee]/93 to-[#edf3ec]/95 dark:from-black/85 dark:via-black/80 dark:to-emerald-950/75" />
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.10),transparent_60%)]" />
             </div>
             <div className="relative z-10 mx-auto w-full max-w-[1600px]">{children}</div>
