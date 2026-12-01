@@ -16,7 +16,7 @@ interface MealData {
   meals: number;
 }
 
-interface MealChartProps {
+export interface MealChartProps {
   data: MealData[];
   lang?: Lang;
 }

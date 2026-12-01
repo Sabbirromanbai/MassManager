@@ -268,13 +268,20 @@ export async function getDashboardMembersWithMeals(month: string): Promise<Dashb
   const memberCollection = getMemberCollection(db);
   const mealCollection = getMealCollection(db);
 
-  const members = await memberCollection.find({ isActive: true }).sort({ name: 1 }).toArray() as DashboardMember[];
-  const mealsByMember = await mealCollection
-    .aggregate<{ _id: ObjectId; meals: number }>([
-      { $match: { month } },
-      { $group: { _id: "$memberId", meals: { $sum: "$count" } } },
-    ])
-    .toArray();
+  // The member list and the meal totals are independent queries, so they
+  // run concurrently instead of one after the other.
+  const [members, mealsByMember] = await Promise.all([
+    memberCollection
+      .find({ isActive: true })
+      .sort({ name: 1 })
+      .toArray() as Promise<DashboardMember[]>,
+    mealCollection
+      .aggregate<{ _id: ObjectId; meals: number }>([
+        { $match: { month } },
+        { $group: { _id: "$memberId", meals: { $sum: "$count" } } },
+      ])
+      .toArray(),
+  ]);
 
   const mealMap = new Map(mealsByMember.map((m) => [m._id.toString(), m.meals]));
 
@@ -319,12 +326,10 @@ export async function getMonthlySettlement(
   const eggCollection = db.collection<EggEntry>("eggEntries");
   const guestCollection = db.collection<GuestMeal>("guestMeals");
 
-  const members = await memberCollection
-    .find({ isActive: true })
-    .sort({ name: 1 })
-    .toArray();
-
+  // The member list is independent of the totals below, so it runs in the
+  // same concurrent batch instead of blocking them.
   const [
+    members,
     totalBazar,
     totalAdvance,
     totalMeal,
@@ -333,6 +338,10 @@ export async function getMonthlySettlement(
     eggEntries,
     guestEntries,
   ] = await Promise.all([
+    memberCollection
+      .find({ isActive: true })
+      .sort({ name: 1 })
+      .toArray(),
     getTotalBazar(bazarCollection, month),
     getTotalAdvance(advanceCollection, month),
     getTotalMeal(mealCollection, month),

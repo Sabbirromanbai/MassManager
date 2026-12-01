@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { cn } from "cn";
 import { MonthSelector } from "@/components/dashboard/MonthSelector";
@@ -61,6 +61,8 @@ function getNavItems(lang: "bn" | "en") {
 export function DashboardMobileNav() {
   const { userName, isManager, lang } = useDashboard();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const monthParam = searchParams.get("month");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const nav = getNavItems(lang);
@@ -206,12 +208,12 @@ export function DashboardMobileNav() {
               <div className="mb-2 rounded-xl border app-border app-surface p-2 backdrop-blur-sm">
                 <MonthSelector />
               </div>
-              <MobileNavSection title={nav.sectionTitles.overview} items={nav.overview} pathname={pathname} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
-              <MobileNavSection title={nav.sectionTitles.dailyWork} items={nav.dailyWork} pathname={pathname} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
+              <MobileNavSection title={nav.sectionTitles.overview} items={nav.overview} pathname={pathname} monthParam={monthParam} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
+              <MobileNavSection title={nav.sectionTitles.dailyWork} items={nav.dailyWork} pathname={pathname} monthParam={monthParam} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
               {filteredMoney.length > 0 && (
-                <MobileNavSection title={nav.sectionTitles.money} items={filteredMoney} pathname={pathname} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
+                <MobileNavSection title={nav.sectionTitles.money} items={filteredMoney} pathname={pathname} monthParam={monthParam} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
               )}
-              <MobileNavSection title={nav.sectionTitles.people} items={nav.people} pathname={pathname} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
+              <MobileNavSection title={nav.sectionTitles.people} items={nav.people} pathname={pathname} monthParam={monthParam} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
             </nav>
             <div className="border-t border-emerald-500/20 px-3 py-3">
               <div className="flex justify-center py-1.5">
@@ -267,7 +269,7 @@ export function DashboardMobileNav() {
                 ref={(el) => {
                   itemRefs.current[index] = el;
                 }}
-                href={item.href}
+                href={monthParam ? `${item.href}?month=${monthParam}` : item.href}
                 className={cn(
                   "nav-item-btn group min-w-0 flex-1",
                   index === currentIndex
@@ -296,12 +298,13 @@ interface MobileNavSectionProps {
   title: string;
   items: NavItem[];
   pathname: string;
+  monthParam: string | null;
   onClose: () => void;
   lang: "bn" | "en";
   linkBase: string;
 }
 
-function MobileNavSection({ title, items, pathname, onClose, lang, linkBase }: MobileNavSectionProps) {
+function MobileNavSection({ title, items, pathname, monthParam, onClose, lang, linkBase }: MobileNavSectionProps) {
   if (items.length === 0) return null;
   return (
     <div>
@@ -311,10 +314,11 @@ function MobileNavSection({ title, items, pathname, onClose, lang, linkBase }: M
       <ul className="space-y-1">
         {items.map((item) => {
           const active = pathname === item.href;
+          const href = monthParam ? `${item.href}?month=${monthParam}` : item.href;
           return (
             <li key={item.href}>
               <Link
-                href={item.href}
+                href={href}
                 onClick={onClose}
                 aria-current={active ? "page" : undefined}
                 className={cn(

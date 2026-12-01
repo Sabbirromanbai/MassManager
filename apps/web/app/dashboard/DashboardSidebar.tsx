@@ -65,6 +65,7 @@ export function DashboardSidebar() {
   const [collapsed, setCollapsed] = useState(false);
 
   const month = searchParams.get("month") ?? getCurrentMonth();
+  const monthParam = searchParams.get("month");
   const managerName = getManagerNameForMonth(month);
 
   const nav = getNavItems(lang);
@@ -116,6 +117,7 @@ export function DashboardSidebar() {
           title={nav.sectionTitles.overview}
           items={nav.overview}
           pathname={pathname}
+          monthParam={monthParam}
           collapsed={collapsed}
           lang={lang}
           linkBase={linkBase}
@@ -125,6 +127,7 @@ export function DashboardSidebar() {
           title={nav.sectionTitles.dailyWork}
           items={nav.dailyWork}
           pathname={pathname}
+          monthParam={monthParam}
           collapsed={collapsed}
           lang={lang}
           linkBase={linkBase}
@@ -135,6 +138,7 @@ export function DashboardSidebar() {
             title={nav.sectionTitles.money}
             items={filteredMoney}
             pathname={pathname}
+            monthParam={monthParam}
             collapsed={collapsed}
             lang={lang}
             linkBase={linkBase}
@@ -145,6 +149,7 @@ export function DashboardSidebar() {
           title={nav.sectionTitles.people}
           items={nav.people}
           pathname={pathname}
+          monthParam={monthParam}
           collapsed={collapsed}
           lang={lang}
           linkBase={linkBase}
@@ -215,12 +220,13 @@ interface SidebarSectionProps {
   title: string;
   items: NavItem[];
   pathname: string;
+  monthParam: string | null;
   collapsed: boolean;
   lang: "bn" | "en";
   linkBase: string;
 }
 
-function SidebarSection({ title, items, pathname, collapsed, lang, linkBase }: SidebarSectionProps) {
+function SidebarSection({ title, items, pathname, monthParam, collapsed, lang, linkBase }: SidebarSectionProps) {
   if (items.length === 0) return null;
 
   return (
@@ -233,10 +239,11 @@ function SidebarSection({ title, items, pathname, collapsed, lang, linkBase }: S
       <ul className="space-y-1">
         {items.map((item) => {
           const active = pathname === item.href;
+          const href = monthParam ? `${item.href}?month=${monthParam}` : item.href;
           return (
             <li key={item.href}>
               <Link
-                href={item.href}
+                href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   linkBase,

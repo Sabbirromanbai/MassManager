@@ -56,17 +56,20 @@ export default async function AdvancePage({ searchParams }: AdvancePageProps) {
   const advancesCollection = db.collection<Advance>("advances");
   const membersCollection = db.collection<Member>("members");
 
-  const allMembers = await membersCollection
-    .find({ isActive: true })
-    .sort({ name: 1 })
-    .toArray();
-
   const filter: { month: string; memberId?: ObjectId } = { month };
   if (!isManager) {
     filter.memberId = member._id as ObjectId;
   }
 
-  const entries = await advancesCollection.find(filter).sort({ date: 1, createdAt: 1 }).toArray();
+  // The member list and the advance entries are independent queries, so
+  // they run concurrently instead of one after the other.
+  const [allMembers, entries] = await Promise.all([
+    membersCollection
+      .find({ isActive: true })
+      .sort({ name: 1 })
+      .toArray(),
+    advancesCollection.find(filter).sort({ date: 1, createdAt: 1 }).toArray(),
+  ]);
 
   const nameMap = new Map(allMembers.map((m) => [m._id!.toString(), m.name]));
 

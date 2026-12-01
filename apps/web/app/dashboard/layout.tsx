@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -6,6 +7,7 @@ import { getOrLinkMember, isCurrentManagerMember } from "@/lib/currentMember";
 import { getAllMembers } from "@/lib/stats";
 import { toPublicMember } from "@/lib/memberView";
 import { DashboardClientLayout } from "./DashboardClientLayout";
+import { MonthPicker } from "@/components/dashboard/MonthPicker";
 import { Lang } from "@/lib/lang";
 
 export default async function DashboardLayout({
@@ -46,6 +48,11 @@ export default async function DashboardLayout({
       currentMember={serializedMember}
       lang={lang}
     >
+      <div className="mb-4 flex justify-end">
+        <Suspense fallback={<div className="h-11" aria-hidden="true" />}>
+          <MonthPicker />
+        </Suspense>
+      </div>
       {children}
     </DashboardClientLayout>
   );

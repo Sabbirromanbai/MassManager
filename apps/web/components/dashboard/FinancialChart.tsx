@@ -17,7 +17,7 @@ interface DailyBazarData {
   amount: number;
 }
 
-interface FinancialChartProps {
+export interface FinancialChartProps {
   data: DailyBazarData[];
   lang?: Lang;
 }

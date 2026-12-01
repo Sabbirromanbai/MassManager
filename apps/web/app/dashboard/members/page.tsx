@@ -21,8 +21,12 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
   const resolvedSearchParams = await searchParams;
   const month = resolvedSearchParams.month ?? getCurrentMonth();
 
-  const members = await getDashboardMembersWithMeals(month);
   const managerName = getManagerNameForMonth(month);
+
+  // The member list and the session lookup below are independent, so the
+  // list query starts now and is awaited after the session work instead of
+  // blocking it.
+  const membersPromise = getDashboardMembersWithMeals(month);
 
   // Phone numbers are only rendered for the current manager (the same rule the
   // PATCH endpoint enforces). The dashboard layout handles unauthenticated users.
@@ -37,6 +41,8 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
   const canEditWhatsapp = currentMember
     ? isCurrentManagerMember(currentMember)
     : false;
+
+  const members = await membersPromise;
 
   function formatType(type: string): string {
     return t(lang, `badges.${type === "regular" ? "regular" : type === "eggOnly" ? "eggOnly" : "guest"}`);
