@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "cn";
 import { Button } from "@workspace/ui/components/button";
+import { flashToast, useToast } from "@workspace/ui/components/toast";
 import { Lang, t } from "@/lib/lang";
 import { CollapsibleEntry } from "@/components/dashboard/CollapsibleEntry";
 import type { PublicMemberView } from "@/lib/memberView";
@@ -130,6 +131,7 @@ export function MealBoardClient({
 }: MealBoardClientProps) {
   const initialDay = days.includes(today) ? today : days[0] ?? 1;
   const router = useRouter();
+  const { toast } = useToast();
 
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [removeMemberId, setRemoveMemberId] = useState<string>("");
@@ -315,11 +317,11 @@ export function MealBoardClient({
       const added = typeof payload?.added === "number" ? payload.added : 0;
       const skipped = typeof payload?.skipped === "number" ? payload.skipped : 0;
 
-      setMealResult(
-        t(lang, "pages.mealBoard.mealAddResult")
-          .replace("{added}", String(added))
-          .replace("{skipped}", String(skipped))
-      );
+      const resultText = t(lang, "pages.mealBoard.mealAddResult")
+        .replace("{added}", String(added))
+        .replace("{skipped}", String(skipped));
+      setMealResult(resultText);
+      toast({ title: resultText, variant: "success" });
       // Re-fetch the server component so every new cell appears immediately.
       router.refresh();
     } catch (caught) {
@@ -363,6 +365,10 @@ export function MealBoardClient({
         );
         return;
       }
+      flashToast({
+        title: t(lang, "pages.mealBoard.mealRemoved"),
+        variant: "success",
+      });
       window.location.reload();
     } catch {
       setError(t(lang, "pages.mealBoard.errorMealNotFound"));
@@ -409,6 +415,10 @@ export function MealBoardClient({
         );
         return;
       }
+      flashToast({
+        title: t(lang, "pages.mealBoard.eggAdded"),
+        variant: "success",
+      });
       window.location.reload();
     } catch {
       setEggError(t(lang, "pages.mealBoard.errorEggNotManager"));
@@ -449,6 +459,10 @@ export function MealBoardClient({
         );
         return;
       }
+      flashToast({
+        title: t(lang, "pages.mealBoard.eggRemoved"),
+        variant: "success",
+      });
       window.location.reload();
     } catch {
       setEggError(t(lang, "pages.mealBoard.errorEggNotFound"));
@@ -497,6 +511,10 @@ export function MealBoardClient({
         );
         return;
       }
+      flashToast({
+        title: t(lang, "pages.mealBoard.guestAdded"),
+        variant: "success",
+      });
       window.location.reload();
     } catch {
       guestSubmitRef.current = false;
@@ -536,6 +554,10 @@ export function MealBoardClient({
         );
         return;
       }
+      flashToast({
+        title: t(lang, "pages.mealBoard.guestRemoved"),
+        variant: "success",
+      });
       window.location.reload();
     } catch {
       setGuestError(t(lang, "pages.mealBoard.errorGuestNotFound"));
@@ -584,6 +606,10 @@ export function MealBoardClient({
         );
         return;
       }
+      flashToast({
+        title: t(lang, "pages.mealBoard.guestPaymentAdded"),
+        variant: "success",
+      });
       window.location.reload();
     } catch {
       guestPaymentSubmitRef.current = false;
@@ -613,6 +639,10 @@ export function MealBoardClient({
         );
         return;
       }
+      flashToast({
+        title: t(lang, "pages.mealBoard.guestPaymentRemoved"),
+        variant: "success",
+      });
       window.location.reload();
     } catch {
       setGuestPaymentDeleteError(
@@ -647,6 +677,10 @@ export function MealBoardClient({
         );
         return;
       }
+      flashToast({
+        title: t(lang, "pages.mealBoard.mealOffRequested"),
+        variant: "success",
+      });
       window.location.reload();
     } catch {
       setError(t(lang, "pages.mealBoard.mealOffTimeOver"));
@@ -698,14 +732,17 @@ export function MealBoardClient({
         );
       }
 
-      setMealOffNotice(
-        t(
-          lang,
-          decision === "approved"
-            ? "pages.mealBoard.approvedNotice"
-            : "pages.mealBoard.rejectedNotice"
-        )
+      const noticeText = t(
+        lang,
+        decision === "approved"
+          ? "pages.mealBoard.approvedNotice"
+          : "pages.mealBoard.rejectedNotice"
       );
+      setMealOffNotice(noticeText);
+      toast({
+        title: noticeText,
+        variant: decision === "approved" ? "success" : "info",
+      });
     } catch (caught) {
       setMealOffError(
         caught instanceof Error && caught.message

@@ -54,6 +54,67 @@ function generateId(): string {
   return Math.random().toString(36).slice(2, 11);
 }
 
+const FLASH_TOAST_KEY = "massmanager:flash-toast";
+
+/**
+ * Queue a toast to be shown after a full page reload. Some flows end with
+ * `window.location.reload()`, which wipes the in-memory toast state, so a
+ * plain `toast()` call just before the reload would never be seen. This
+ * stores the toast options in sessionStorage instead; ToastProvider reads
+ * and clears the entry on mount and shows it through the normal pipeline.
+ */
+export function flashToast(options: Omit<Toast, "id">): void {
+  try {
+    window.sessionStorage.setItem(FLASH_TOAST_KEY, JSON.stringify(options));
+  } catch {
+    // Storage can be unavailable (private mode, quotas); the toast is a
+    // nicety, so failing to queue it must never break the caller's flow.
+  }
+}
+
+function parseFlashToast(raw: string): Omit<Toast, "id"> | null {
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (typeof data !== "object" || data === null) return null;
+    const candidate = data as {
+      title?: unknown;
+      description?: unknown;
+      variant?: unknown;
+      duration?: unknown;
+    };
+    if (typeof candidate.title !== "string" || candidate.title.length === 0) {
+      return null;
+    }
+    const variants: ToastVariant[] = ["success", "error", "warning", "info"];
+    if (
+      typeof candidate.variant !== "string" ||
+      !variants.includes(candidate.variant as ToastVariant)
+    ) {
+      return null;
+    }
+    if (
+      candidate.description !== undefined &&
+      typeof candidate.description !== "string"
+    ) {
+      return null;
+    }
+    if (
+      candidate.duration !== undefined &&
+      (typeof candidate.duration !== "number" || candidate.duration <= 0)
+    ) {
+      return null;
+    }
+    return {
+      title: candidate.title,
+      description: candidate.description as string | undefined,
+      variant: candidate.variant as ToastVariant,
+      duration: candidate.duration as number | undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
 const ToastContext = React.createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({
@@ -102,6 +163,24 @@ export function ToastProvider({
     () => ({ toasts, toast, dismiss }),
     [toasts, toast, dismiss]
   );
+
+  // Show a toast queued by flashToast() before a full page reload. Runs
+  // once per mount: the entry is removed before it is shown, so a remount
+  // or a Strict Mode double-effect can never display it twice.
+  const flashConsumed = useRef(false);
+  useEffect(() => {
+    if (flashConsumed.current) return;
+    flashConsumed.current = true;
+    try {
+      const raw = window.sessionStorage.getItem(FLASH_TOAST_KEY);
+      if (!raw) return;
+      window.sessionStorage.removeItem(FLASH_TOAST_KEY);
+      const queued = parseFlashToast(raw);
+      if (queued) toast(queued);
+    } catch {
+      // Ignore storage failures; see flashToast.
+    }
+  }, [toast]);
 
   return (
     <ToastContext.Provider value={value}>
