@@ -98,3 +98,54 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const sessionMember = await getSessionMember();
+    if (!sessionMember.user || !sessionMember.member) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (!isCurrentManagerMember(sessionMember.member)) {
+      return NextResponse.json(
+        { error: "Only managers can delete guest payments" },
+        { status: 403 }
+      );
+    }
+
+    const body: unknown = await request.json();
+    const id =
+      typeof body === "object" && body !== null && "id" in body
+        ? (body as { id?: unknown }).id
+        : undefined;
+
+    if (typeof id !== "string" || id.length === 0) {
+      return NextResponse.json(
+        { error: "Entry ID is required" },
+        { status: 400 }
+      );
+    }
+
+    const db = await getDb();
+    const guestPayments = db.collection<GuestPayment>(
+      COLLECTIONS.guestPayments
+    );
+
+    const existing = await guestPayments.findOne({ _id: new ObjectId(id) });
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Guest payment not found" },
+        { status: 404 }
+      );
+    }
+
+    await guestPayments.deleteOne({ _id: new ObjectId(id) });
+
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to delete guest payment" },
+      { status: 500 }
+    );
+  }
+}

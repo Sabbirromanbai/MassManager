@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "cn";
 import { Button } from "@workspace/ui/components/button";
@@ -29,6 +29,7 @@ import {
   X,
   ShieldCheck,
   Wallet,
+  Trash2,
 } from "lucide-react";
 
 export interface GuestEntry {
@@ -38,6 +39,7 @@ export interface GuestEntry {
 }
 
 export interface GuestPaymentEntry {
+  id: string;
   date: number;
   amount: number;
 }
@@ -153,6 +155,18 @@ export function MealBoardClient({
   const [guestPaymentAmount, setGuestPaymentAmount] = useState<string>("");
   const [isAddingGuestPayment, setIsAddingGuestPayment] = useState(false);
   const [guestPaymentError, setGuestPaymentError] = useState<string>("");
+  const [deletingGuestPaymentId, setDeletingGuestPaymentId] = useState<
+    string | null
+  >(null);
+  const [guestPaymentDeleteError, setGuestPaymentDeleteError] =
+    useState<string>("");
+
+  // Synchronous in-flight guards for the guest submits: the disabled
+  // button alone is not enough, because a rapid double tap can fire the
+  // handler twice before React re-renders, and the finally block
+  // re-enables the button during the post-success reload window.
+  const guestSubmitRef = useRef(false);
+  const guestPaymentSubmitRef = useRef(false);
 
   const [requestingMealOff, setRequestingMealOff] = useState(false);
   const [error, setError] = useState<string>("");
@@ -444,6 +458,8 @@ export function MealBoardClient({
   }
 
   async function handleAddGuest() {
+    if (guestSubmitRef.current) return;
+
     const date = Number.parseInt(guestDate, 10);
     const meals = Number.parseInt(guestMealCount, 10);
 
@@ -456,6 +472,7 @@ export function MealBoardClient({
       return;
     }
 
+    guestSubmitRef.current = true;
     setIsAddingGuest(true);
     setGuestError("");
 
@@ -471,6 +488,7 @@ export function MealBoardClient({
       });
 
       if (!response.ok) {
+        guestSubmitRef.current = false;
         setGuestError(
           await readServerError(
             response,
@@ -481,6 +499,7 @@ export function MealBoardClient({
       }
       window.location.reload();
     } catch {
+      guestSubmitRef.current = false;
       setGuestError(t(lang, "pages.mealBoard.errorGuestNotManager"));
     } finally {
       setIsAddingGuest(false);
@@ -526,6 +545,8 @@ export function MealBoardClient({
   }
 
   async function handleAddGuestPayment() {
+    if (guestPaymentSubmitRef.current) return;
+
     const date = Number.parseInt(guestPaymentDate, 10);
     const amount = Number.parseFloat(guestPaymentAmount);
 
@@ -538,6 +559,7 @@ export function MealBoardClient({
       return;
     }
 
+    guestPaymentSubmitRef.current = true;
     setIsAddingGuestPayment(true);
     setGuestPaymentError("");
 
@@ -553,6 +575,7 @@ export function MealBoardClient({
       });
 
       if (!response.ok) {
+        guestPaymentSubmitRef.current = false;
         setGuestPaymentError(
           await readServerError(
             response,
@@ -563,9 +586,40 @@ export function MealBoardClient({
       }
       window.location.reload();
     } catch {
+      guestPaymentSubmitRef.current = false;
       setGuestPaymentError(t(lang, "pages.mealBoard.errorGuestPaymentNotManager"));
     } finally {
       setIsAddingGuestPayment(false);
+    }
+  }
+
+  async function handleDeleteGuestPayment(id: string) {
+    setDeletingGuestPaymentId(id);
+    setGuestPaymentDeleteError("");
+
+    try {
+      const response = await fetch("/api/guest-payments", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+
+      if (!response.ok) {
+        setGuestPaymentDeleteError(
+          await readServerError(
+            response,
+            t(lang, "pages.mealBoard.errorGuestPaymentNotManager")
+          )
+        );
+        return;
+      }
+      window.location.reload();
+    } catch {
+      setGuestPaymentDeleteError(
+        t(lang, "pages.mealBoard.errorGuestPaymentNotManager")
+      );
+    } finally {
+      setDeletingGuestPaymentId(null);
     }
   }
 
@@ -1340,20 +1394,54 @@ export function MealBoardClient({
                     {t(lang, "pages.mealBoard.guestPaymentsList")}
                   </p>
                   <div className="space-y-1.5">
-                    {guestPayments.map((payment, index) => (
+                    {guestPayments.map((payment) => (
                       <div
-                        key={`${payment.date}-${index}`}
+                        key={payment.id}
                         className="glass flex items-center justify-between rounded-lg px-3 py-2 text-sm"
                       >
                         <span className="app-text">
                           {dateOptionLabel(payment.date)}
                         </span>
-                        <span className="font-semibold app-text-emerald">
-                          ৳{payment.amount}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold app-text-emerald">
+                            ৳{payment.amount}
+                          </span>
+                          {isManager && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="size-8 rounded-lg app-text-danger transition-colors hover:bg-red-500/10 hover:text-red-200"
+                              onClick={() =>
+                                handleDeleteGuestPayment(payment.id)
+                              }
+                              disabled={
+                                deletingGuestPaymentId === payment.id
+                              }
+                              aria-label={t(
+                                lang,
+                                "pages.mealBoard.removeButton"
+                              )}
+                            >
+                              {deletingGuestPaymentId === payment.id ? (
+                                <span className="size-4 animate-spin rounded-full border-2 border-red-300/30 border-t-red-300" />
+                              ) : (
+                                <Trash2 className="size-4" />
+                              )}
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
+                  {guestPaymentDeleteError && (
+                    <p
+                      role="alert"
+                      aria-live="assertive"
+                      className="mt-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm app-text-danger"
+                    >
+                      {guestPaymentDeleteError}
+                    </p>
+                  )}
                 </div>
               )}
 

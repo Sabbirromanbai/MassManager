@@ -121,6 +121,7 @@ export default async function MealBoardPage({ searchParams }: MealBoardPageProps
   }));
 
   const guestPayments = guestPaymentsData.map((payment) => ({
+    id: payment._id?.toString() ?? "",
     date: payment.date,
     amount: payment.amount,
   }));
