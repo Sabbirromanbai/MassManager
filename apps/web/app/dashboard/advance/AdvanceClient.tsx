@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "cn";
 import { Button } from "@workspace/ui/components/button";
 import { useToast } from "@workspace/ui/components/toast";
@@ -162,6 +162,19 @@ export function AdvanceClient({
     setEditingId(null);
     setError("");
   }
+
+  // Month changes arrive as new props through client navigation, but the
+  // entries state above is only initialized on mount — re-sync it (and the
+  // form, whose valid days depend on the month) whenever the month changes
+  // so the list and total never show the previous month's data.
+  useEffect(() => {
+    setEntriesState(initialEntries);
+    setMemberId(isManager ? (members[0]?.id ?? "") : currentMemberId);
+    setDate(String(initialDay));
+    setAmount("");
+    setEditingId(null);
+    setError("");
+  }, [month, initialEntries, initialDay, isManager, members, currentMemberId]);
 
   async function handleSubmit() {
     const parsedDate = Number.parseInt(date, 10);

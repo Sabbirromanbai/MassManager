@@ -1,5 +1,6 @@
 "use client";
 
+import { useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@workspace/ui/components/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -23,6 +24,7 @@ export function MonthPicker() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
+  const [isPending, startTransition] = useTransition();
 
   const paramMonth = searchParams.get("month");
   const month = isValidMonth(paramMonth) ? paramMonth : getCurrentMonth();
@@ -31,7 +33,9 @@ export function MonthPicker() {
     if (!isValidMonth(newMonth)) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set("month", newMonth);
-    router.push(`${pathname}?${params.toString()}`);
+    startTransition(() => {
+      router.push(`${pathname}?${params.toString()}`);
+    });
   }
 
   return (
@@ -45,6 +49,7 @@ export function MonthPicker() {
         size="icon"
         className="app-text hover:app-surface-strong"
         onClick={() => goToMonth(shiftMonth(month, -1))}
+        disabled={isPending}
         aria-label="Previous month"
       >
         <ChevronLeft className="size-4" />
@@ -61,6 +66,7 @@ export function MonthPicker() {
         size="icon"
         className="app-text hover:app-surface-strong"
         onClick={() => goToMonth(shiftMonth(month, 1))}
+        disabled={isPending}
         aria-label="Next month"
       >
         <ChevronRight className="size-4" />

@@ -154,6 +154,17 @@ export function MealBoardClient({
   const [mealOffError, setMealOffError] = useState<string>("");
   const [mealOffNotice, setMealOffNotice] = useState<string>("");
 
+  // The meal/egg/guest grids render straight from props, but the meal-off
+  // list and the date fields are state initialized from props on mount —
+  // re-sync them when the month changes via client navigation so they
+  // never show the previous month's requests or an out-of-range day.
+  useEffect(() => {
+    setMealOffRequestItems(mealOffRequests);
+    setSelectedDate(String(initialDay));
+    setEggDate(String(initialDay));
+    setGuestDate(String(initialDay));
+  }, [month, mealOffRequests, initialDay]);
+
   const sortedRegularMembers = [...regularMembers].sort((a, b) =>
     a.name.localeCompare(b.name)
   );
