@@ -20,7 +20,7 @@ import {
   buildWhatsappSummary,
 } from "@/lib/whatsappShare";
 import { formatBangladeshMobile, normalizeBangladeshMobile } from "@/lib/phone";
-import { MonthSelector } from "@/components/dashboard/MonthSelector";
+
 import {
   UtensilsCrossed,
   Scale,
@@ -552,11 +552,11 @@ export function MemberReportClient({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="w-full min-w-0 space-y-4">
       <div className="member-report-toolbar glass-strong rounded-2xl border app-border p-3 md:p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           {isManager ? (
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <label
                 htmlFor="member-report-member"
                 className="shrink-0 text-xs font-medium uppercase tracking-wide app-text-muted"
@@ -570,7 +570,7 @@ export function MemberReportClient({
                   setSelectedId((event.target as HTMLSelectElement).value)
                 }
                 disabled={members.length === 0}
-                className="glass w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60"
+                className="glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60"
                 aria-label={t(lang, "pages.memberReport.selectMember")}
               >
                 {members.map((member) => (
@@ -590,14 +590,11 @@ export function MemberReportClient({
               {t(lang, "pages.memberReport.memberLabel")}: {ownName ?? "—"}
             </span>
           )}
-          <div className="min-w-0 flex-1">
-            <MonthSelector />
-          </div>
-          <div className="flex w-full flex-col gap-2">
+          <div className="flex w-full flex-col gap-2 sm:flex-row md:w-auto">
             <Button
               variant="outline"
               onClick={() => window.print()}
-              className="rounded-xl"
+              className="min-h-11 flex-1 rounded-xl md:flex-none"
             >
               <Printer className="size-4" />
               {t(lang, "pages.memberReport.print")}
@@ -608,7 +605,7 @@ export function MemberReportClient({
               onPointerEnter={warmReportPdf}
               onFocus={warmReportPdf}
               disabled={downloading || sharing || !data}
-              className="rounded-xl"
+              className="min-h-11 flex-1 rounded-xl md:flex-none"
             >
               {downloading ? (
                 <span className="app-spinner" aria-hidden="true" />
@@ -629,7 +626,7 @@ export function MemberReportClient({
               onPointerEnter={warmReportPdf}
               onFocus={warmReportPdf}
               disabled={!whatsappLink || sharing || !data}
-              className="rounded-xl"
+              className="min-h-11 flex-1 rounded-xl md:flex-none"
               title={
                 !whatsappLink
                   ? t(lang, "pages.memberReport.shareNoNumber")
@@ -717,7 +714,7 @@ export function MemberReportClient({
               variant="outline"
               onClick={() => void handleSendAll()}
               disabled={sendAllBusy || sendAllStats.ready === 0}
-              className="shrink-0 rounded-xl"
+              className="min-h-11 shrink-0 rounded-xl"
             >
               {sendAllBusy ? (
                 <span className="app-spinner" aria-hidden="true" />

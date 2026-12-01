@@ -29,7 +29,7 @@ export interface BazarClientProps {
 const cardClass =
   "glass-strong rounded-2xl border app-border p-4 md:p-5 transition-all duration-200";
 const fieldClass =
-  "glass w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60 placeholder:app-text-faint";
+  "glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60 placeholder:app-text-faint";
 const labelClass =
   "mb-1.5 block text-xs font-medium uppercase tracking-wide app-text-muted";
 
@@ -342,7 +342,7 @@ export function BazarClient({
 
           <div className="mt-4 flex flex-wrap gap-2">
             <Button
-              className="app-primary-button rounded-xl disabled:opacity-60"
+              className="app-primary-button h-12 flex-1 rounded-xl px-5 disabled:opacity-60 sm:h-10 sm:flex-none"
               onClick={handleSubmit}
               disabled={isSaving}
             >
@@ -360,7 +360,7 @@ export function BazarClient({
             {editingId && (
               <Button
                 variant="ghost"
-                className="glass rounded-xl app-text transition-colors hover:app-surface-strong"
+                className="glass h-12 rounded-xl app-text transition-colors hover:app-surface-strong sm:h-10"
                 onClick={resetForm}
                 disabled={isSaving}
               >

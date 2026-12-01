@@ -79,11 +79,11 @@ export function FormCardSkeleton() {
         </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Skeleton className="h-10 w-full rounded-lg" />
-        <Skeleton className="h-10 w-full rounded-lg" />
-        <Skeleton className="h-10 w-full rounded-lg" />
+        <Skeleton className="h-12 w-full rounded-xl" />
+        <Skeleton className="h-12 w-full rounded-xl" />
+        <Skeleton className="h-12 w-full rounded-xl" />
       </div>
-      <Skeleton className="mt-4 h-10 w-32 rounded-lg" />
+      <Skeleton className="mt-4 h-12 w-32 rounded-xl sm:h-10" />
     </section>
   );
 }

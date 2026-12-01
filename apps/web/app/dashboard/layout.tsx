@@ -48,7 +48,9 @@ export default async function DashboardLayout({
       currentMember={serializedMember}
       lang={lang}
     >
-      <div className="mb-4 flex justify-end">
+      {/* On mobile the MonthPicker lives in the sticky app bar
+          (DashboardMobileNav); on desktop it sits above the page content. */}
+      <div className="mb-4 hidden justify-end lg:flex">
         <Suspense fallback={<div className="h-11" aria-hidden="true" />}>
           <MonthPicker />
         </Suspense>

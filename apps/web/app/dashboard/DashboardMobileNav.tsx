@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { cn } from "cn";
-import { MonthSelector } from "@/components/dashboard/MonthSelector";
+import { MonthPicker } from "@/components/dashboard/MonthPicker";
 import { useDashboard } from "@/components/dashboard/DashboardContext";
 import { HeaderActions } from "@/components/header-actions";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
@@ -22,6 +22,7 @@ import {
   BadgeCheck,
   User,
   Landmark,
+  MoreHorizontal,
 } from "lucide-react";
 
 interface NavItem {
@@ -67,50 +68,19 @@ export function DashboardMobileNav() {
 
   const nav = getNavItems(lang);
   const filteredMoney = nav.money.filter((item) => !item.managerOnly || isManager);
-  const allNavItems = [
-    ...nav.overview,
-    ...nav.dailyWork,
-    ...filteredMoney,
-    ...nav.people,
+
+  // Bottom tab bar: the everyday destinations plus "More" (opens the
+  // drawer). Monthly keeps its existing managerOnly nav restriction, so
+  // non-manager members see Dashboard / Meal Board / Bazar / More.
+  const tabs: NavItem[] = [
+    { href: "/dashboard", labelKey: "nav.dashboard", icon: <LayoutDashboard className="size-6" /> },
+    { href: "/dashboard/meal-board", labelKey: "nav.mealBoard", icon: <UtensilsCrossed className="size-6" /> },
+    { href: "/dashboard/bazar", labelKey: "nav.dailyBazar", icon: <ShoppingCart className="size-6" /> },
+    ...(isManager
+      ? [{ href: "/dashboard/monthly", labelKey: "nav.monthlyHisab", icon: <Calendar className="size-6" /> }]
+      : []),
   ];
-
-  const currentIndex = allNavItems.findIndex((item) => pathname === item.href);
-
-  // Pill animation refs
-  const pillRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-
-  // Update pill position when active index changes
-  useEffect(() => {
-    if (pillRef.current && itemRefs.current[currentIndex]) {
-      const item = itemRefs.current[currentIndex];
-      if (item) {
-        const parentRect = item.parentElement?.getBoundingClientRect();
-        const itemRect = item.getBoundingClientRect();
-        if (parentRect && itemRect) {
-          const pill = pillRef.current;
-          pill.style.setProperty("--pill-x", `${itemRect.left - parentRect.left}px`);
-          pill.style.setProperty("--pill-w", `${itemRect.width}px`);
-        }
-      }
-    }
-  }, [currentIndex, pathname]);
-
-  // Initialize pill position on mount
-  useEffect(() => {
-    if (pillRef.current && itemRefs.current[currentIndex]) {
-      const item = itemRefs.current[currentIndex];
-      if (item) {
-        const parentRect = item.parentElement?.getBoundingClientRect();
-        const itemRect = item.getBoundingClientRect();
-        if (parentRect && itemRect) {
-          const pill = pillRef.current;
-          pill.style.setProperty("--pill-x", `${itemRect.left - parentRect.left}px`);
-          pill.style.setProperty("--pill-w", `${itemRect.width}px`);
-        }
-      }
-    }
-  }, []);
+  const moreActive = !tabs.some((tab) => pathname === tab.href);
 
   // Close the drawer on navigation.
   useEffect(() => {
@@ -142,37 +112,47 @@ export function DashboardMobileNav() {
 
   return (
     <>
-      {/* Sticky Mobile Top Bar */}
-      <header className="dark sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-emerald-500/20 bg-green-950/90 px-3 backdrop-blur-md lg:hidden">
-        {/* Left zone: Hamburger */}
-        <button
-          onClick={() => setSidebarOpen(true)}
-          className="flex-none rounded-lg p-2 text-green-100 transition-colors hover:app-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
-          aria-label="Open menu"
-          aria-expanded={sidebarOpen}
-          aria-controls="dashboard-mobile-drawer"
-        >
-          <Menu className="size-6" />
-        </button>
+      {/* Sticky Mobile App Bar */}
+      <header className="dark sticky top-0 z-30 border-b border-emerald-500/20 bg-green-950/90 backdrop-blur-md lg:hidden">
+        <div className="flex h-14 items-center gap-2 px-3">
+          {/* Left zone: Hamburger (opens the same drawer as the More tab) */}
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="flex-none rounded-lg p-2 text-green-100 transition-colors hover:app-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+            aria-label="Open menu"
+            aria-expanded={sidebarOpen}
+            aria-controls="dashboard-mobile-drawer"
+          >
+            <Menu className="size-6" />
+          </button>
 
-        {/* Middle zone: Logo + Title */}
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-[0_0_12px_rgba(16,185,129,0.3)]">
-            <img src="/logo.png" alt="Mess Manager" className="size-6 rounded-md" />
+          {/* Middle zone: Logo + Title */}
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-[0_0_12px_rgba(16,185,129,0.3)]">
+              <img src="/logo.png" alt="Mess Manager" className="size-6 rounded-md" />
+            </div>
+            <span className="truncate bg-gradient-to-r from-white to-emerald-200 bg-clip-text text-base font-bold text-transparent sm:text-lg">
+              Mess Manager
+            </span>
           </div>
-          <span className="truncate bg-gradient-to-r from-white to-emerald-200 bg-clip-text text-base font-bold text-transparent sm:text-lg">
-            Mess Manager
-          </span>
+
+          {/* Right zone: Notifications + Theme + Language + Sign Out */}
+          <div className="flex flex-none items-center gap-1.5">
+            <NotificationBell lang={lang} variant="mobile" />
+            <HeaderActions currentLang={lang} variant="header" showSignOut={true} />
+          </div>
         </div>
 
-        {/* Right zone: Notifications + Theme + Language + Sign Out */}
-        <div className="flex flex-none items-center gap-1.5">
-          <NotificationBell lang={lang} variant="mobile" />
-          <HeaderActions currentLang={lang} variant="header" showSignOut={true} />
+        {/* Month row: the single MonthPicker, kept in the app bar on mobile
+            (the layout renders it above the content on desktop instead). */}
+        <div className="flex justify-center px-3 pb-2.5">
+          <Suspense fallback={<div className="h-11" aria-hidden="true" />}>
+            <MonthPicker />
+          </Suspense>
         </div>
       </header>
 
-      {/* Left Drawer */}
+      {/* Left Drawer (the "More" menu) */}
       {sidebarOpen && createPortal(
         <div className="dark fixed inset-0 z-50 lg:hidden">
           <div
@@ -205,9 +185,6 @@ export function DashboardMobileNav() {
               </button>
             </div>
             <nav className="flex-1 space-y-4 overflow-y-auto p-3">
-              <div className="mb-2 rounded-xl border app-border app-surface p-2 backdrop-blur-sm">
-                <MonthSelector />
-              </div>
               <MobileNavSection title={nav.sectionTitles.overview} items={nav.overview} pathname={pathname} monthParam={monthParam} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
               <MobileNavSection title={nav.sectionTitles.dailyWork} items={nav.dailyWork} pathname={pathname} monthParam={monthParam} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
               {filteredMoney.length > 0 && (
@@ -256,38 +233,62 @@ export function DashboardMobileNav() {
         document.body
       )}
 
-      {/* Bottom Navigation Bar - Glassmorphism with Animated Pill */}
-      <nav className="mobile-nav-bar overflow-hidden" aria-label="Primary">
-        <div className="relative flex w-full items-center" style={{ height: "60px" }}>
-          {/* Animated Active Pill */}
-          <div ref={pillRef} className="mobile-nav-pill" aria-hidden="true" />
-          {/* Nav Items */}
-          <div className="relative flex w-full items-stretch px-1.5">
-            {allNavItems.slice(0, 5).map((item, index) => (
+      {/* Bottom Tab Bar */}
+      <nav className="mobile-nav-bar" aria-label="Primary">
+        <div className="flex w-full items-stretch px-1">
+          {tabs.map((item) => {
+            const active = pathname === item.href;
+            const href = monthParam ? `${item.href}?month=${monthParam}` : item.href;
+            return (
               <Link
                 key={item.href}
-                ref={(el) => {
-                  itemRefs.current[index] = el;
-                }}
-                href={monthParam ? `${item.href}?month=${monthParam}` : item.href}
+                href={href}
                 className={cn(
-                  "nav-item-btn group min-w-0 flex-1",
-                  index === currentIndex
-                    ? "app-text-emerald"
-                    : "text-green-200/75 hover:app-text"
+                  "nav-item-btn group",
+                  active ? "text-emerald-300" : "text-green-100/70 hover:text-green-50"
                 )}
-                aria-current={index === currentIndex ? "page" : undefined}
+                aria-current={active ? "page" : undefined}
                 aria-label={t(lang, item.labelKey)}
               >
-                <span className="transition-transform duration-200 group-hover:scale-110">
+                <span
+                  className={cn(
+                    "flex items-center justify-center rounded-full px-4 py-1 transition-all duration-200 group-active:scale-95",
+                    active &&
+                      "bg-emerald-500/25 shadow-[inset_0_0_0_1px_rgba(52,211,153,0.45)]"
+                  )}
+                >
                   {item.icon}
                 </span>
-                <span className="w-full truncate text-center text-[10px] font-medium leading-tight">
+                <span className="w-full truncate text-center text-[11px] font-medium leading-tight">
                   {t(lang, item.labelKey)}
                 </span>
               </Link>
-            ))}
-          </div>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className={cn(
+              "nav-item-btn group",
+              moreActive ? "text-emerald-300" : "text-green-100/70 hover:text-green-50"
+            )}
+            aria-label={t(lang, "nav.more")}
+            aria-expanded={sidebarOpen}
+            aria-controls="dashboard-mobile-drawer"
+          >
+            <span
+              className={cn(
+                "flex items-center justify-center rounded-full px-4 py-1 transition-all duration-200 group-active:scale-95",
+                moreActive &&
+                  "bg-emerald-500/25 shadow-[inset_0_0_0_1px_rgba(52,211,153,0.45)]"
+              )}
+            >
+              <MoreHorizontal className="size-6" />
+            </span>
+            <span className="w-full truncate text-center text-[11px] font-medium leading-tight">
+              {t(lang, "nav.more")}
+            </span>
+          </button>
         </div>
       </nav>
     </>

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import { cn } from "cn";
-import { MonthSelector } from "@/components/dashboard/MonthSelector";
 import { useDashboard } from "@/components/dashboard/DashboardContext";
 import { HeaderActions } from "@/components/header-actions";
 import { getManagerNameForMonth, getCurrentMonth } from "@/lib/manager";
@@ -107,12 +106,6 @@ export function DashboardSidebar() {
       </div>
 
       <nav className="flex-1 space-y-4 overflow-y-auto p-3">
-        {!collapsed && (
-          <div className="mb-2 rounded-xl border app-border app-surface p-2 backdrop-blur-sm">
-            <MonthSelector />
-          </div>
-        )}
-
         <SidebarSection
           title={nav.sectionTitles.overview}
           items={nav.overview}

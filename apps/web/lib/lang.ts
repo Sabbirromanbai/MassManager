@@ -15,6 +15,7 @@ export const dict: Record<Lang, Record<string, unknown>> = {
       dailyWork: "দৈনিক কাজ",
       money: "আর্থিক",
       people: "জন",
+      more: "আরও",
     },
     summary: {
       totalBazar: "মোট বাজার",
@@ -414,6 +415,7 @@ export const dict: Record<Lang, Record<string, unknown>> = {
       dailyWork: "Daily Work",
       money: "Money",
       people: "People",
+      more: "More",
     },
     summary: {
       totalBazar: "Total Bazar",

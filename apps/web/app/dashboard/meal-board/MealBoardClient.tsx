@@ -57,11 +57,11 @@ interface MealBoardClientProps {
   dhakaTime: Date;
 }
 
-const cardClass = "glass-strong rounded-xl border app-border p-4 md:p-5 transition-all duration-200";
+const cardClass = "glass-strong rounded-2xl border app-border p-4 md:p-5 transition-all duration-200";
 const labelClass =
   "mb-1.5 block text-xs font-medium uppercase tracking-wide app-text-faint";
 const fieldClass =
-  "glass w-full min-w-0 rounded-lg px-3 py-2 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60";
+  "glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60";
 const iconWrapBase =
   "flex size-9 shrink-0 items-center justify-center rounded-lg";
 
@@ -652,7 +652,7 @@ export function MealBoardClient({
                     <label
                       key={memberId}
                       className={cn(
-                        "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:app-surface-strong",
+                        "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2.5 text-sm transition-colors hover:app-surface-strong",
                         checked ? "app-text-emerald" : "app-text"
                       )}
                     >
@@ -710,7 +710,7 @@ export function MealBoardClient({
                     aria-pressed={mealCount === value}
                     onClick={() => setMealCount(value)}
                     className={cn(
-                      "app-button-motion min-w-12 rounded-md px-3 py-1.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                      "app-button-motion min-h-11 min-w-12 rounded-md px-3 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
                       mealCount === value
                         ? "app-primary-button shadow-sm"
                         : "app-text-muted hover:app-surface-strong hover:app-text"
@@ -724,7 +724,7 @@ export function MealBoardClient({
 
             <div className="flex gap-2">
               <Button
-                className="app-primary-button flex-1 sm:flex-none"
+                className="app-primary-button h-12 flex-1 px-5 sm:h-10 sm:flex-none"
                 onClick={handleAddMeal}
                 disabled={isAdding || isRemoving || selectedMemberIds.length === 0}
               >
@@ -768,7 +768,7 @@ export function MealBoardClient({
             </div>
             <Button
               variant="destructive"
-              className="glass border-red-600/30 bg-red-600/20 transition-colors hover:bg-red-600/30"
+              className="glass h-12 border-red-600/30 bg-red-600/20 transition-colors hover:bg-red-600/30 sm:h-10"
               onClick={handleRemoveMeal}
               disabled={isRemoving || isAdding || !removeMemberId}
             >
@@ -860,7 +860,7 @@ export function MealBoardClient({
 
             <div className="flex gap-2">
               <Button
-                className="app-primary-button"
+                className="app-primary-button h-12 flex-1 px-5 sm:h-10 sm:flex-none"
                 onClick={handleAddEgg}
                 disabled={isAddingEgg}
               >
@@ -875,7 +875,7 @@ export function MealBoardClient({
               </Button>
               <Button
                 variant="destructive"
-                className="glass border-red-600/30 bg-red-600/20 transition-colors hover:bg-red-600/30"
+                className="glass h-12 border-red-600/30 bg-red-600/20 transition-colors hover:bg-red-600/30 sm:h-10"
                 onClick={handleRemoveEgg}
                 disabled={isRemovingEgg}
               >
@@ -960,7 +960,7 @@ export function MealBoardClient({
 
             <div className="flex gap-2">
               <Button
-                className="app-primary-button"
+                className="app-primary-button h-12 flex-1 px-5 sm:h-10 sm:flex-none"
                 onClick={handleAddGuest}
                 disabled={isAddingGuest}
               >
@@ -975,7 +975,7 @@ export function MealBoardClient({
               </Button>
               <Button
                 variant="destructive"
-                className="glass border-red-600/30 bg-red-600/20 transition-colors hover:bg-red-600/30"
+                className="glass h-12 border-red-600/30 bg-red-600/20 transition-colors hover:bg-red-600/30 sm:h-10"
                 onClick={handleRemoveGuest}
                 disabled={isRemovingGuest}
               >
@@ -1005,7 +1005,7 @@ export function MealBoardClient({
         </section>
       )}
 
-      <section className="glass-strong overflow-hidden rounded-xl border app-border p-4 animate-fade-in-up delay-1">
+      <section className="glass-strong overflow-hidden rounded-2xl border app-border p-4 animate-fade-in-up delay-1">
         <h3 className="mb-3 text-base font-semibold app-text sm:text-lg">
           {t(lang, "pages.mealBoard.registerGrid")}
         </h3>
@@ -1014,7 +1014,7 @@ export function MealBoardClient({
             <caption className="sr-only">{t(lang, "pages.mealBoard.registerGrid")}</caption>
             <thead>
               <tr className="border-b app-border-strong">
-                <th scope="col" className="sticky left-0 z-10 app-sticky p-2 text-left font-medium app-text-muted backdrop-blur-sm">
+                <th scope="col" className="sticky left-0 z-10 app-sticky min-w-36 px-3 py-3 text-left font-medium app-text-muted backdrop-blur-sm">
                   {t(lang, "pages.mealBoard.memberTotal")}
                 </th>
                 {days.map((day) => {
@@ -1024,7 +1024,7 @@ export function MealBoardClient({
                       key={day}
                       scope="col"
                       className={cn(
-                        "p-2 text-center align-bottom font-medium",
+                        "min-w-11 px-1 py-3 text-center align-bottom font-medium",
                         friday
                           ? "bg-emerald-500/10 app-text-emerald"
                           : "app-text-muted"
@@ -1052,7 +1052,7 @@ export function MealBoardClient({
                     </th>
                   );
                 })}
-                <th scope="col" className="sticky right-0 z-10 app-sticky p-2 text-right font-medium app-text-muted backdrop-blur-sm">
+                <th scope="col" className="sticky right-0 z-10 app-sticky min-w-16 px-3 py-3 text-right font-medium app-text-muted backdrop-blur-sm">
                   {t(lang, "pages.mealBoard.memberTotal")}
                 </th>
               </tr>
@@ -1065,7 +1065,7 @@ export function MealBoardClient({
                     key={memberId}
                     className="border-b app-border transition-colors hover:app-surface-strong"
                   >
-                    <td className="sticky left-0 z-10 app-sticky backdrop-blur-sm p-2 font-medium">
+                    <td className="sticky left-0 z-10 app-sticky backdrop-blur-sm min-w-36 px-3 py-3 font-medium">
                       {member.name}
                     </td>
                     {days.map((day) => {
@@ -1077,7 +1077,7 @@ export function MealBoardClient({
                         : false;
 
                       return (
-                        <td key={day} className="relative p-2 text-center">
+                        <td key={day} className="relative min-w-11 px-1 py-3 text-center">
                           {isOff ? (
                             <span
                               className={cn(
@@ -1109,7 +1109,7 @@ export function MealBoardClient({
                         </td>
                       );
                     })}
-                    <td className="sticky right-0 z-10 app-sticky backdrop-blur-sm p-2 text-right font-bold">
+                    <td className="sticky right-0 z-10 app-sticky backdrop-blur-sm min-w-16 px-3 py-3 text-right font-bold">
                       {days.reduce(
                         (sum, day) => sum + (mealsMap.get(`${memberId}-${day}`) ?? 0),
                         0
@@ -1124,7 +1124,7 @@ export function MealBoardClient({
                   <tr className="bg-emerald-500/10">
                     <td
                       colSpan={days.length + 2}
-                      className="p-2 font-semibold app-text-emerald"
+                      className="px-3 py-2.5 font-semibold app-text-emerald"
                     >
                       {t(lang, "pages.mealBoard.eggCount")}
                     </td>
@@ -1136,13 +1136,13 @@ export function MealBoardClient({
                         key={memberId}
                         className="border-b app-border transition-colors hover:app-surface-strong"
                       >
-                        <td className="sticky left-0 z-10 app-sticky backdrop-blur-sm p-2 font-medium">
+                        <td className="sticky left-0 z-10 app-sticky backdrop-blur-sm min-w-36 px-3 py-3 font-medium">
                           {member.name}
                         </td>
                         {days.map((day) => {
                           const pieces = eggMap.get(`${memberId}-${day}`);
                           return (
-                            <td key={day} className="p-2 text-center">
+                            <td key={day} className="min-w-11 px-1 py-3 text-center">
                               <span
                                 className={cn(
                                   "font-medium",
@@ -1159,7 +1159,7 @@ export function MealBoardClient({
                             </td>
                           );
                         })}
-                        <td className="sticky right-0 z-10 app-sticky backdrop-blur-sm p-2 text-right font-bold app-text-emerald">
+                        <td className="sticky right-0 z-10 app-sticky backdrop-blur-sm min-w-16 px-3 py-3 text-right font-bold app-text-emerald">
                           {days.reduce(
                             (sum, day) => sum + (eggMap.get(`${memberId}-${day}`) ?? 0),
                             0
@@ -1172,11 +1172,11 @@ export function MealBoardClient({
               ) : null}
 
               <tr className="app-surface-strong font-bold">
-                <td className="sticky left-0 z-10 app-sticky backdrop-blur-sm p-2">
+                <td className="sticky left-0 z-10 app-sticky backdrop-blur-sm min-w-36 px-3 py-3">
                   {t(lang, "pages.mealBoard.dailyTotal")}
                 </td>
                 {days.map((day) => (
-                  <td key={day} className="p-2 text-center">
+                  <td key={day} className="min-w-11 px-1 py-3 text-center">
                     {sortedRegularMembers.reduce(
                       (sum, member) =>
                         sum +
@@ -1186,7 +1186,7 @@ export function MealBoardClient({
                     )}
                   </td>
                 ))}
-                <td className="sticky right-0 z-10 app-sticky backdrop-blur-sm p-2 text-right">
+                <td className="sticky right-0 z-10 app-sticky backdrop-blur-sm min-w-16 px-3 py-3 text-right">
                   {days.reduce(
                     (sum, day) =>
                       sum +
