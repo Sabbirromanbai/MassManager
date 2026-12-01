@@ -33,11 +33,21 @@ const VARIANT_ICON: Record<ToastVariant, React.ReactElement> = {
   info: <Info className="size-4" />,
 };
 
+// The card itself is a fully opaque surface (bg-card + app-text in the Toast
+// component); the variant is carried only by a solid 1px border here and a
+// solid icon chip below, so the text stays readable over any page content.
 const VARIANT_CLASSES: Record<ToastVariant, string> = {
-  success: "app-tint-emerald border border-emerald-500/40 app-text-emerald",
-  error: "app-tint-danger border border-red-500/40 app-text-danger",
-  warning: "app-tint-warning border border-amber-500/40 app-text-warning",
-  info: "app-tint-emerald border border-emerald-500/40 app-text",
+  success: "border-emerald-600",
+  error: "border-red-600",
+  warning: "border-amber-500",
+  info: "border-emerald-600",
+};
+
+const VARIANT_CHIP_CLASSES: Record<ToastVariant, string> = {
+  success: "bg-emerald-600 text-white",
+  error: "bg-red-600 text-white",
+  warning: "bg-amber-500 text-white",
+  info: "bg-emerald-600 text-white",
 };
 
 function generateId(): string {
@@ -130,13 +140,14 @@ function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
     return null;
   }
 
-  // Desktop (top-right): newest toast appears at the top edge.
-  // Mobile (bottom-center): newest toast appears at the bottom edge.
+  // Desktop (top-right) and mobile (top-center): the newest toast appears
+  // at the top edge on both. The mobile container is width-capped and
+  // centred, with a safe-area-aware top offset.
   const containerClass = cn(
-    "fixed z-[60] p-4 pointer-events-none",
+    "fixed z-[60] pointer-events-none",
     mobile
-      ? "bottom-4 left-1/2 -translate-x-1/2 flex flex-col-reverse items-center gap-2"
-      : "top-4 right-4 flex flex-col items-end gap-2"
+      ? "top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 w-[min(24rem,calc(100vw-1.5rem))] -translate-x-1/2 flex flex-col items-stretch gap-2"
+      : "top-4 right-4 flex flex-col items-end gap-2 p-4"
   );
 
   return (
@@ -156,6 +167,7 @@ interface ToastProps {
 function Toast({ toast, onDismiss }: ToastProps) {
   const [entering, setEntering] = useState(false);
   const variantClass = VARIANT_CLASSES[toast.variant];
+  const chipClass = VARIANT_CHIP_CLASSES[toast.variant];
   const icon = VARIANT_ICON[toast.variant];
 
   useEffect(() => {
@@ -171,7 +183,7 @@ function Toast({ toast, onDismiss }: ToastProps) {
   }, [toast.id, toast.duration, onDismiss]);
 
   const classes = cn(
-    "pointer-events-auto flex items-center gap-3 rounded-xl border p-3 text-sm shadow-lg",
+    "pointer-events-auto flex items-center gap-3 rounded-xl border bg-card p-3 text-sm app-text shadow-2xl",
     "transition-all duration-300",
     variantClass,
     entering ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
@@ -184,7 +196,12 @@ function Toast({ toast, onDismiss }: ToastProps) {
       aria-live="polite"
       aria-atomic="true"
     >
-      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg">
+      <div
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-lg",
+          chipClass
+        )}
+      >
         {icon}
       </div>
       <div className="min-w-0 flex-1">
