@@ -61,17 +61,17 @@
        pairs below stay verifiable: ink #1c2621 on white/paper ≥ 14:1,
        muted #46564d ≥ 7:1, faint #5b6d63 ≥ 5:1, white on primary
        #047857 = 5.48:1. */
-    --background: #160b31;
+    --background: #241457;
     --foreground: #ffffff;
-    --card: #2a1660;
+    --card: #3b2a7a;
     --card-foreground: #ffffff;
-    --popover: #2a1660;
+    --popover: #3b2a7a;
     --popover-foreground: #ffffff;
     --primary: #a855f7;
     --primary-foreground: #ffffff;
-    --secondary: #3b1d78;
+    --secondary: #4a3494;
     --secondary-foreground: #ffffff;
-    --muted: #341a6b;
+    --muted: #44309a;
     --muted-foreground: #cfc4f5;
     --accent: #3b1d78;
     --accent-foreground: #ffffff;
@@ -85,17 +85,17 @@
     --chart-4: #e879f9;
     --chart-5: #818cf8;
     --radius: 1rem;
-    --sidebar: #1d0f42;
+    --sidebar: #2a1a5e;
     --sidebar-foreground: #ffffff;
     --sidebar-primary: #e879f9;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #341a6b;
+    --sidebar-accent: #44309a;
     --sidebar-accent-foreground: #ffffff;
     --sidebar-border: rgb(255 255 255 / 0.12);
     --sidebar-ring: #e879f9;
 
     --emerald: #e879f9;
-    --emerald-soft: #3b1d78;
+    --emerald-soft: #4a3494;
     --orange: #fb923c;
     --orange-soft: #4a2364;
 
@@ -105,12 +105,12 @@
     --app-fg-faint: #bdb0ec;
     --app-border: rgb(255 255 255 / 0.14);
     --app-border-strong: rgb(255 255 255 / 0.26);
-    --app-surface: rgb(255 255 255 / 0.07);
-    --app-surface-strong: rgb(255 255 255 / 0.13);
-    --app-surface-subtle: rgb(255 255 255 / 0.04);
-    --app-surface-hover: rgb(255 255 255 / 0.13);
+    --app-surface: rgb(255 255 255 / 0.10);
+    --app-surface-strong: rgb(255 255 255 / 0.16);
+    --app-surface-subtle: rgb(255 255 255 / 0.07);
+    --app-surface-hover: rgb(255 255 255 / 0.16);
     --app-inset: rgb(10 4 28 / 0.35);
-    --app-sticky: rgb(29 15 66 / 0.92);
+    --app-sticky: rgb(46 32 102 / 0.92);
     --app-accent: #f0abfc;
     --app-accent-foreground: #ffffff;
     --app-orange: #fdba74;
@@ -121,24 +121,24 @@
     --app-shadow-strong: 0 2px 6px rgb(10 4 28 / 0.3), 0 22px 48px -16px rgb(217 70 239 / 0.32);
     /* Subtle warm ambience over the paper background (light theme only;
        .dark sets this to none so the dark theme is unchanged). */
-    --app-body-bg: radial-gradient(900px 500px at 90% -10%, rgb(217 70 239 / 0.22), transparent 60%),
-      radial-gradient(800px 480px at -10% 105%, rgb(249 115 22 / 0.14), transparent 55%),
-      radial-gradient(700px 420px at 55% 115%, rgb(124 58 237 / 0.2), transparent 60%),
-      linear-gradient(160deg, #1d0f42, #160b31 55%, #210f47);
+    --app-body-bg: radial-gradient(900px 500px at 90% -10%, rgb(217 70 239 / 0.30), transparent 60%),
+      radial-gradient(800px 480px at -10% 105%, rgb(249 115 22 / 0.22), transparent 55%),
+      radial-gradient(700px 420px at 55% 115%, rgb(124 92 255 / 0.28), transparent 60%),
+      linear-gradient(160deg, #3b2a7a, #2e2066 55%, #3a1c71);
 }
 
 .dark {
-    --background: #160b31;
+    --background: #241457;
     --foreground: #ffffff;
-    --card: #2a1660;
+    --card: #3b2a7a;
     --card-foreground: #ffffff;
-    --popover: #2a1660;
+    --popover: #3b2a7a;
     --popover-foreground: #ffffff;
     --primary: #a855f7;
     --primary-foreground: #ffffff;
-    --secondary: #3b1d78;
+    --secondary: #4a3494;
     --secondary-foreground: #ffffff;
-    --muted: #341a6b;
+    --muted: #44309a;
     --muted-foreground: #cfc4f5;
     --accent: #3b1d78;
     --accent-foreground: #ffffff;
@@ -151,17 +151,17 @@
     --chart-3: #fb923c;
     --chart-4: #e879f9;
     --chart-5: #818cf8;
-    --sidebar: #1d0f42;
+    --sidebar: #2a1a5e;
     --sidebar-foreground: #ffffff;
     --sidebar-primary: #e879f9;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #341a6b;
+    --sidebar-accent: #44309a;
     --sidebar-accent-foreground: #ffffff;
     --sidebar-border: rgb(255 255 255 / 0.12);
     --sidebar-ring: #e879f9;
 
     --emerald: #e879f9;
-    --emerald-soft: #3b1d78;
+    --emerald-soft: #4a3494;
     --orange: #fb923c;
     --orange-soft: #4a2364;
 
@@ -171,12 +171,12 @@
     --app-fg-faint: #bdb0ec;
     --app-border: rgb(255 255 255 / 0.14);
     --app-border-strong: rgb(255 255 255 / 0.26);
-    --app-surface: rgb(255 255 255 / 0.07);
-    --app-surface-strong: rgb(255 255 255 / 0.13);
-    --app-surface-subtle: rgb(255 255 255 / 0.04);
-    --app-surface-hover: rgb(255 255 255 / 0.13);
+    --app-surface: rgb(255 255 255 / 0.10);
+    --app-surface-strong: rgb(255 255 255 / 0.16);
+    --app-surface-subtle: rgb(255 255 255 / 0.07);
+    --app-surface-hover: rgb(255 255 255 / 0.16);
     --app-inset: rgb(10 4 28 / 0.35);
-    --app-sticky: rgb(29 15 66 / 0.92);
+    --app-sticky: rgb(46 32 102 / 0.92);
     --app-accent: #f0abfc;
     --app-accent-foreground: #ffffff;
     --app-orange: #fdba74;
@@ -186,10 +186,10 @@
     --app-shadow: 0 1px 2px rgb(10 4 28 / 0.25), 0 12px 32px -12px rgb(168 85 247 / 0.28);
     --app-shadow-strong: 0 2px 6px rgb(10 4 28 / 0.3), 0 22px 48px -16px rgb(217 70 239 / 0.32);
     /* The light theme's body ambience must not leak into dark mode. */
-    --app-body-bg: radial-gradient(900px 500px at 90% -10%, rgb(217 70 239 / 0.22), transparent 60%),
-      radial-gradient(800px 480px at -10% 105%, rgb(249 115 22 / 0.14), transparent 55%),
-      radial-gradient(700px 420px at 55% 115%, rgb(124 58 237 / 0.2), transparent 60%),
-      linear-gradient(160deg, #1d0f42, #160b31 55%, #210f47);
+    --app-body-bg: radial-gradient(900px 500px at 90% -10%, rgb(217 70 239 / 0.30), transparent 60%),
+      radial-gradient(800px 480px at -10% 105%, rgb(249 115 22 / 0.22), transparent 55%),
+      radial-gradient(700px 420px at 55% 115%, rgb(124 92 255 / 0.28), transparent 60%),
+      linear-gradient(160deg, #3b2a7a, #2e2066 55%, #3a1c71);
 }
 
 @layer base {
@@ -208,7 +208,7 @@
     }
   select option {
     color: #ffffff;
-    background-color: #2a1660;
+    background-color: #3b2a7a;
     }
   }
 
@@ -396,16 +396,49 @@
   background-color: color-mix(in oklch, var(--app-warning) 16%, transparent);
 }
 @utility app-icon-emerald {
-  background-color: color-mix(in oklch, var(--emerald) 16%, transparent);
-  color: var(--app-accent);
+  background-image: linear-gradient(135deg, #8b5cf6, #d946ef);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(168 85 247 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
 }
 @utility app-icon-orange {
-  background-color: color-mix(in oklch, var(--orange) 18%, transparent);
-  color: var(--app-orange);
+  background-image: linear-gradient(135deg, #f97316, #fbbf24);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(249 115 22 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
 }
 @utility app-icon-amber {
-  background-color: color-mix(in oklch, var(--app-amber) 16%, transparent);
-  color: var(--app-amber);
+  background-image: linear-gradient(135deg, #f59e0b, #fde047);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(245 158 11 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+@utility app-icon-pink {
+  background-image: linear-gradient(135deg, #ec4899, #f472b6);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(236 72 153 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+@utility app-icon-violet {
+  background-image: linear-gradient(135deg, #7c3aed, #a78bfa);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(124 58 237 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+@utility app-icon-blue {
+  background-image: linear-gradient(135deg, #3b82f6, #38bdf8);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(59 130 246 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+@utility app-icon-teal {
+  background-image: linear-gradient(135deg, #14b8a6, #34d399);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(20 184 166 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+@utility app-icon-gold {
+  background-image: linear-gradient(135deg, #eab308, #f97316);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(234 179 8 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+@utility app-icon-rose {
+  background-image: linear-gradient(135deg, #ef4444, #f472b6);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgb(239 68 68 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.25);
 }
 @utility app-focus {
   &:focus-visible {
@@ -490,10 +523,11 @@
   inset-inline: 0.75rem;
   max-width: calc(100vw - 1.5rem);
   box-sizing: border-box;
-  bottom: calc(env(safe-area-inset-bottom) + 0.65rem);
+  bottom: calc(max(env(safe-area-inset-bottom), 0.55rem) + 0.6rem);
+  padding-bottom: 0.3rem;
   border-radius: 1.75rem;
   border: 1px solid rgb(255 255 255 / 0.16);
-  background: linear-gradient(160deg, rgb(59 29 120 / 0.82), rgb(22 11 49 / 0.88));
+  background: linear-gradient(160deg, rgb(76 58 160 / 0.85), rgb(38 24 92 / 0.9));
   box-shadow: 0 18px 44px -10px rgb(10 4 28 / 0.65), 0 0 32px -6px rgb(217 70 239 / 0.35),
     inset 0 1px 0 rgb(255 255 255 / 0.14);
   backdrop-filter: blur(20px);
@@ -694,6 +728,34 @@
 @keyframes ring-float {
     from { transform: translate3d(0, 0, 0) rotate(-4deg); }
     to { transform: translate3d(1.1rem, -0.9rem, 0) rotate(5deg); }
+}
+
+
+/* Gradient headline text (violet -> pink -> orange, reference palette). */
+.text-gradient-brand {
+    background-image: linear-gradient(92deg, #c4b5fd, #f0abfc 45%, #fdba74);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+/* Card with a gradient border over the glass surface (PageHeader). */
+.card-gradient-border {
+    border: 1px solid transparent;
+    background: linear-gradient(var(--app-surface-strong), var(--app-surface-strong)) padding-box,
+      linear-gradient(135deg, rgb(168 85 247 / 0.65), rgb(236 72 153 / 0.55), rgb(249 115 22 / 0.6)) border-box;
+}
+/* Manager name highlight pill — gradient + soft glow. */
+.manager-name-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.6rem;
+    margin-inline-start: 0.25rem;
+    border-radius: 9999px;
+    font-weight: 700;
+    color: #ffffff;
+    background-image: linear-gradient(92deg, #7c3aed, #ec4899 55%, #f97316);
+    box-shadow: 0 0 14px rgb(236 72 153 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.35);
+    white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

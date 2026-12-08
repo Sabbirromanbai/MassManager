@@ -73,12 +73,12 @@ export function DashboardMobileNav() {
   // Bottom tab bar: the everyday destinations plus "More" (opens the
   // drawer). Monthly keeps its existing managerOnly nav restriction, so
   // non-manager members see Dashboard / Meal Board / Bazar / More.
-  const tabs: NavItem[] = [
-    { href: "/dashboard", labelKey: "nav.dashboard", icon: <LayoutDashboard className="size-6" /> },
-    { href: "/dashboard/meal-board", labelKey: "nav.mealBoard", icon: <UtensilsCrossed className="size-6" /> },
-    { href: "/dashboard/bazar", labelKey: "nav.dailyBazar", icon: <ShoppingCart className="size-6" /> },
+  const tabs: (NavItem & { colorClass: string })[] = [
+    { href: "/dashboard", labelKey: "nav.dashboard", icon: <LayoutDashboard className="size-6" />, colorClass: "text-violet-300" },
+    { href: "/dashboard/meal-board", labelKey: "nav.mealBoard", icon: <UtensilsCrossed className="size-6" />, colorClass: "text-pink-300" },
+    { href: "/dashboard/bazar", labelKey: "nav.dailyBazar", icon: <ShoppingCart className="size-6" />, colorClass: "text-orange-300" },
     ...(isManager
-      ? [{ href: "/dashboard/monthly", labelKey: "nav.monthlyHisab", icon: <Calendar className="size-6" /> }]
+      ? [{ href: "/dashboard/monthly", labelKey: "nav.monthlyHisab", icon: <Calendar className="size-6" />, colorClass: "text-amber-300" }]
       : []),
   ];
   const moreActive = !tabs.some((tab) => pathname === tab.href);
@@ -108,7 +108,7 @@ export function DashboardMobileNav() {
     };
   }, [sidebarOpen]);
 
-  function renderTab(item: NavItem) {
+  function renderTab(item: NavItem & { colorClass?: string }) {
     const active = pathname === item.href;
     const href = monthParam ? `${item.href}?month=${monthParam}` : item.href;
     return (
@@ -117,7 +117,7 @@ export function DashboardMobileNav() {
         href={href}
         className={cn(
           "nav-item-btn group",
-          active ? "text-pink-300" : "text-violet-100/65 hover:text-white"
+          active ? "text-pink-300" : cn(item.colorClass ?? "text-violet-100/65", "hover:text-white")
         )}
         aria-current={active ? "page" : undefined}
         aria-label={t(lang, item.labelKey)}
@@ -130,7 +130,7 @@ export function DashboardMobileNav() {
         >
           {item.icon}
         </span>
-        <span className="w-full truncate text-center text-[11px] font-medium leading-tight">
+        <span className="w-full truncate pb-0.5 text-center text-[11px] font-medium leading-snug">
           {t(lang, item.labelKey)}
         </span>
         <span
@@ -150,7 +150,7 @@ export function DashboardMobileNav() {
   return (
     <>
       {/* Sticky Mobile App Bar */}
-      <header className="app-mobile-header dark sticky top-0 z-30 border-b border-violet-500/20 bg-purple-950/90 backdrop-blur-md lg:hidden">
+      <header className="app-mobile-header dark sticky top-0 z-30 border-b border-violet-500/20 bg-[#2e2066]/90 backdrop-blur-md lg:hidden">
         <div className="flex h-14 items-center gap-1.5 px-2.5">
           {/* Left zone: Hamburger (opens the same drawer as the More tab) */}
           <button
@@ -202,7 +202,7 @@ export function DashboardMobileNav() {
             role="dialog"
             aria-modal="true"
             aria-label="Dashboard navigation"
-            className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col border-r border-violet-500/20 bg-gradient-to-b from-purple-950/98 to-purple-950/98 shadow-[4px_0_32px_rgba(0,0,0,0.4)] backdrop-blur-xl"
+            className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col border-r border-violet-500/20 bg-gradient-to-b from-[#2e2066]/98 to-[#241457]/98 shadow-[4px_0_32px_rgba(0,0,0,0.4)] backdrop-blur-xl"
           >
             <div className="flex h-16 items-center justify-between border-b border-violet-500/20 px-4">
               <div className="flex items-center gap-2.5">

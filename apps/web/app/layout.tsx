@@ -9,7 +9,7 @@ import { SplashScreen } from "@/components/splash-screen"
 import { cn } from "@workspace/ui/lib/utils";
 
 export const viewport: Viewport = {
-  themeColor: "#160b31",
+  themeColor: "#2e2066",
 }
 
 const fontDisplay = Poppins({

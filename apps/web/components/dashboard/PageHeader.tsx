@@ -30,7 +30,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "glass-subtle flex flex-col gap-4 rounded-2xl px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5",
+        "card-gradient-border glass-subtle flex flex-col gap-4 rounded-2xl px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5",
         "animate-fade-in-up",
         delayClass
       )}
@@ -42,14 +42,25 @@ export function PageHeader({
           </div>
         )}
         <div className="min-w-0">
-          <h1 className="break-words text-xl font-bold tracking-tight app-text sm:text-2xl">
+          <h1 className="text-gradient-brand break-words text-xl font-bold tracking-tight sm:text-2xl">
             {t(currentLang, titleKey)}
           </h1>
           {subtitleKey && (
             <p className="mt-1 break-words text-sm app-text-muted">
-              {t(currentLang, subtitleKey)
-                .replace("{month}", month ?? "")
-                .replace("{managerName}", managerName ?? "")}
+              {(() => {
+                const full = t(currentLang, subtitleKey)
+                  .replace("{month}", month ?? "")
+                  .replace("{managerName}", managerName ?? "");
+                if (!managerName || !full.includes(managerName)) return full;
+                const [before, after] = full.split(managerName);
+                return (
+                  <>
+                    {before}
+                    <span className="manager-name-pill">{managerName}</span>
+                    {after}
+                  </>
+                );
+              })()}
             </p>
           )}
         </div>

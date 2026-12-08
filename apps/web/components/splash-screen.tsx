@@ -45,7 +45,7 @@ export function SplashScreen() {
         setLeaving(true);
         setTimeout(() => setVisible(false), 250);
       }}
-      className={`app-splash-bg fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#160b31] transition-opacity duration-400 ${
+      className={`app-splash-bg fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#2e2066] transition-opacity duration-400 ${
         leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >

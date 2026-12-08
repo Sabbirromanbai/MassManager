@@ -114,21 +114,21 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           title={t(lang, "summary.totalBazar")}
           value={formatCurrency(stats.totalBazar)}
           icon={<ShoppingCart className="size-5" />}
-          iconTint="green"
+          iconTint="orange"
           delay={1}
         />
         <StatCard
           title={t(lang, "summary.totalAdvance")}
           value={formatCurrency(stats.totalAdvance)}
           icon={<Wallet className="size-5" />}
-          iconTint="green"
+          iconTint="violet"
           delay={2}
         />
         <StatCard
           title={t(lang, "summary.cashInHand")}
           value={formatCurrency(stats.cashInHand)}
           icon={<Wallet className="size-5" />}
-          iconTint="green"
+          iconTint="teal"
           variant={stats.cashInHand >= 0 ? "positive" : "negative"}
           delay={3}
         />
@@ -136,7 +136,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           title={t(lang, "summary.totalMeal")}
           value={stats.totalMeal.toString()}
           icon={<UtensilsCrossed className="size-5" />}
-          iconTint="green"
+          iconTint="pink"
           delay={4}
         />
         {isManager && (
@@ -144,7 +144,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             title={t(lang, "summary.mealRate")}
             value={formatCurrency(stats.mealRate, 2)}
             icon={<TrendingUp className="size-5" />}
-            iconTint="red"
+            iconTint="gold"
             delay={5}
           />
         )}
@@ -153,7 +153,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       <div className="grid gap-4 md:gap-6 lg:grid-cols-2">
         <section className="glass-strong rounded-2xl border app-border p-5 md:p-6 animate-fade-in-up delay-1 hover-lift">
           <div className="mb-4 flex items-center gap-2.5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl app-tint-emerald app-text-emerald">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl app-icon-pink">
               <UtensilsCrossed className="size-4" />
             </div>
             <h2 className="text-base font-semibold app-text sm:text-lg">
@@ -165,7 +165,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
         <section className="glass-strong rounded-2xl border app-border p-5 md:p-6 animate-fade-in-up delay-2 hover-lift">
           <div className="mb-4 flex items-center gap-2.5">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl app-tint-orange app-text-orange">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl app-icon-orange">
               <Wallet className="size-4" />
             </div>
             <h2 className="text-base font-semibold app-text sm:text-lg">
@@ -187,11 +187,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             {isManager ? (
               <>
                 <ActionLink
+                  tint="app-icon-pink"
                   href="/dashboard/meal-board"
                   icon={<UtensilsCrossed className="size-5" />}
                   label={t(lang, "quickActions.addMealEntry")}
                 />
                 <ActionLink
+                  tint="app-icon-orange"
                   href="/dashboard/bazar"
                   icon={<ShoppingCart className="size-5" />}
                   label={t(lang, "quickActions.addBazar")}
@@ -258,20 +260,27 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   );
 }
 
+type StatTint = "orange" | "violet" | "teal" | "pink" | "gold";
+
+const STAT_TINTS: Record<StatTint, { chip: string; value: string }> = {
+  orange: { chip: "app-icon-orange", value: "text-orange-300" },
+  violet: { chip: "app-icon-violet", value: "text-violet-300" },
+  teal: { chip: "app-icon-teal", value: "text-teal-300" },
+  pink: { chip: "app-icon-pink", value: "text-pink-300" },
+  gold: { chip: "app-icon-gold", value: "text-amber-300" },
+};
+
 interface StatCardProps {
   title: string;
   value: string;
   icon: React.ReactNode;
-  iconTint: "green" | "red";
+  iconTint: StatTint;
   variant?: "positive" | "negative";
   delay?: number;
 }
 
 function StatCard({ title, value, icon, iconTint, variant, delay = 0 }: StatCardProps) {
-  const tintClass =
-    iconTint === "red"
-      ? "app-icon-orange"
-      : "app-icon-emerald";
+  const tintClass = STAT_TINTS[iconTint].chip;
   const delayClass = delay > 0 ? `delay-${Math.min(delay, 5)}` : "";
   return (
     <div
@@ -290,7 +299,7 @@ function StatCard({ title, value, icon, iconTint, variant, delay = 0 }: StatCard
         <p className="text-xs font-medium uppercase tracking-wide app-text-muted">
           {title}
         </p>
-        <p className="mt-1 break-words text-lg font-bold tabular-nums app-text sm:text-2xl">{value}</p>
+        <p className={cn("mt-1 break-words text-lg font-bold tabular-nums sm:text-2xl", STAT_TINTS[iconTint].value)}>{value}</p>
       </div>
     </div>
   );
@@ -303,7 +312,7 @@ interface ActionLinkProps {
   fullWidth?: boolean;
 }
 
-function ActionLink({ href, icon, label, fullWidth }: ActionLinkProps) {
+function ActionLink({ href, icon, label, fullWidth, tint = "app-icon-violet" }: ActionLinkProps & { tint?: string }) {
   return (
     <Link
       href={href}
@@ -312,7 +321,7 @@ function ActionLink({ href, icon, label, fullWidth }: ActionLinkProps) {
         fullWidth && "col-span-2 sm:col-span-3"
       )}
     >
-      <div className="flex size-10 items-center justify-center rounded-xl app-tint-emerald app-text-emerald transition-transform duration-200 group-hover:scale-110">
+      <div className={cn("flex size-10 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110", tint)}>
         {icon}
       </div>
       <span className="text-sm font-medium app-text">{label}</span>

@@ -354,10 +354,10 @@ interface SummaryCardProps {
 function SummaryCard({ title, value, icon, tint, delay = 0 }: SummaryCardProps) {
   const tintClass =
     tint === "orange"
-      ? "app-icon-orange"
+      ? "app-icon-gold"
       : tint === "red"
-        ? "app-icon-amber app-text-danger"
-        : "app-icon-emerald";
+        ? "app-icon-rose"
+        : "app-icon-violet";
   const delayClass = delay > 0 ? `delay-${Math.min(delay, 5)}` : "";
   return (
     <div
