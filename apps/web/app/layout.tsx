@@ -45,6 +45,12 @@ export default async function RootLayout({
       className={cn("antialiased", fontDisplay.variable, fontBody.variable, fontBn.variable, "font-sans")}
     >
       <body className="min-h-dvh overflow-x-hidden">
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('mm-style-theme');if(t==='theme2'){document.documentElement.dataset.styleTheme='theme2'}}catch(e){}",
+          }}
+        />
         <ServiceWorkerRegister />
         <SplashScreen />
         <ThemeProviderWrapper>{children}</ThemeProviderWrapper>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { cn } from "cn";
 import { useDashboard } from "@/components/dashboard/DashboardContext";
 import { HeaderActions } from "@/components/header-actions";
+import { StyleThemeToggle } from "@/components/style-theme-toggle";
 import { getManagerNameForMonth, getCurrentMonth } from "@/lib/manager";
 import { t } from "@/lib/lang";
 import {
@@ -151,6 +152,7 @@ export function DashboardSidebar() {
 
       <div className="border-t border-violet-500/15 p-3">
         <div className="flex justify-center pt-1 pb-3">
+          <StyleThemeToggle />
           <HeaderActions currentLang={lang} variant="sidebar" showSignOut={true} />
         </div>
 

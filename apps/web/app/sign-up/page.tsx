@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@workspace/ui/components/button";
 import { signUp } from "@/lib/auth-client";
 import { HeaderActions } from "@/components/header-actions";
+import { StyleThemeToggle } from "@/components/style-theme-toggle";
 import { PasswordInput } from "@/components/password-input";
 import { t } from "@/lib/lang";
 
@@ -68,8 +69,9 @@ export default function SignUpPage() {
   return (
     <div className="dark relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-purple-950 px-4 py-6">
       <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#160b31] via-[#1d0f42]/95 to-[#2a1154]" />
+        <div className="auth-gradient absolute inset-0 bg-gradient-to-br from-[#160b31] via-[#1d0f42]/95 to-[#2a1154]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(217,70,239,0.1),transparent_60%)]" />
+        <div className="app-ring right-[-3rem] top-24 size-40" aria-hidden="true" />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
@@ -87,6 +89,7 @@ export default function SignUpPage() {
               </p>
             </div>
           </div>
+          <StyleThemeToggle />
           <HeaderActions currentLang={lang} showSignOut={false} />
         </header>
 

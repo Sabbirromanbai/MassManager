@@ -563,6 +563,139 @@
   @apply outline-none ring-2 ring-fuchsia-400/70;
 }
 
+
+/* ===== Style Theme 2 — bright violet/blue glass (fitness-app reference) =====
+   Activated by data-style-theme="theme2" on <html> (StyleThemeToggle,
+   persisted in localStorage "mm-style-theme"). Default (no attribute) is
+   Theme 1, the deep-purple dark glass design. White text pairs:
+   white on #4338f0 ≈ 6.9:1, faint #d9d5ff on the vivid gradient ≈ 5:1,
+   white on frosted cards (white 16% over the vivid bg) ≈ 5.4:1. */
+[data-style-theme="theme2"] {
+    --background: #4338f0;
+    --foreground: #ffffff;
+    --card: #574cd6;
+    --card-foreground: #ffffff;
+    --popover: #574cd6;
+    --popover-foreground: #ffffff;
+    --primary: #6366f1;
+    --primary-foreground: #ffffff;
+    --secondary: #5a4fe0;
+    --secondary-foreground: #ffffff;
+    --muted: #5246d8;
+    --muted-foreground: #e3e0ff;
+    --accent: #f97316;
+    --accent-foreground: #ffffff;
+    --border: rgb(255 255 255 / 0.28);
+    --input: rgb(255 255 255 / 0.35);
+    --ring: #fbbf24;
+    --chart-1: #fbbf24;
+    --chart-2: #fb923c;
+    --chart-3: #f472b6;
+    --chart-4: #a5b4fc;
+    --chart-5: #fde68a;
+    --sidebar: #3f34c8;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #fbbf24;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #5246d8;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgb(255 255 255 / 0.22);
+    --sidebar-ring: #fbbf24;
+
+    --emerald: #fcd34d;
+    --emerald-soft: #5a4fe0;
+    --orange: #fdba74;
+    --orange-soft: #6d28d9;
+
+    --app-fg: #ffffff;
+    --app-fg-muted: #eceaff;
+    --app-fg-faint: #d9d5ff;
+    --app-border: rgb(255 255 255 / 0.28);
+    --app-border-strong: rgb(255 255 255 / 0.42);
+    --app-surface: rgb(255 255 255 / 0.16);
+    --app-surface-strong: rgb(255 255 255 / 0.24);
+    --app-surface-subtle: rgb(255 255 255 / 0.10);
+    --app-surface-hover: rgb(255 255 255 / 0.24);
+    --app-inset: rgb(30 20 110 / 0.35);
+    --app-sticky: rgb(67 56 202 / 0.94);
+    --app-accent: #ffe08a;
+    --app-accent-foreground: #ffffff;
+    --app-orange: #fed7aa;
+    --app-amber: #fde68a;
+    --app-danger: #fecdd3;
+    --app-warning: #fef08a;
+    --app-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 18px 36px -14px rgb(23 12 80 / 0.55), 0 4px 14px -4px rgb(249 115 22 / 0.20);
+    --app-shadow-strong: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 26px 52px -18px rgb(23 12 80 / 0.6), 0 6px 18px -6px rgb(249 115 22 / 0.25);
+    --app-body-bg: radial-gradient(900px 520px at 88% -10%, rgb(251 191 36 / 0.35), transparent 60%),
+      radial-gradient(820px 500px at -10% 105%, rgb(249 115 22 / 0.30), transparent 55%),
+      radial-gradient(700px 420px at 55% 115%, rgb(236 72 153 / 0.22), transparent 60%),
+      linear-gradient(160deg, #5b4dff, #4338f0 52%, #6d28d9);
+}
+
+/* Theme 2: vivid main-area + auth gradients (hooks added in the layouts). */
+[data-style-theme="theme2"] .app-main-gradient {
+    background-image: linear-gradient(160deg, #5a4dff, #4338f0 50%, #7c3aed);
+}
+[data-style-theme="theme2"] .auth-gradient {
+    background-image: linear-gradient(160deg, #5b4dff, #4338f0 55%, #6d28d9);
+}
+[data-style-theme="theme2"] .app-mobile-header {
+    background-color: rgb(76 60 240 / 0.88);
+}
+[data-style-theme="theme2"] .app-splash-bg {
+    background-color: #4338f0;
+    background-image: radial-gradient(700px 420px at 85% -10%, rgb(251 191 36 / 0.4), transparent 60%),
+      linear-gradient(160deg, #5b4dff, #4338f0 55%, #6d28d9);
+}
+/* Theme 2 bottom bar: light frosted pill bar + white active pill (reference). */
+[data-style-theme="theme2"] .mobile-nav-bar {
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.12));
+    border-color: rgb(255 255 255 / 0.4);
+    box-shadow: 0 18px 44px -10px rgb(23 12 80 / 0.55), 0 0 32px -6px rgb(251 191 36 / 0.35),
+      inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+[data-style-theme="theme2"] .nav-active-pill {
+    background-image: none;
+    background-color: #ffffff;
+    color: #4338f0;
+    box-shadow: 0 6px 18px rgb(23 12 80 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.6);
+}
+[data-style-theme="theme2"] .nav-centre-btn {
+    background-image: linear-gradient(150deg, #fbbf24, #f97316 55%, #ec4899);
+}
+[data-style-theme="theme2"] select option {
+    background-color: #4338ca;
+}
+
+/* ===== 3D cards + floating decoration (both themes, mobile-first) =====
+   Layered shadow + top highlight gives cards a soft 3D lift. Transform and
+   opacity only; the global prefers-reduced-motion block disables these. */
+.glass, .glass-strong, .glass-subtle {
+    box-shadow: var(--app-shadow), inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -1px 0 rgb(0 0 0 / 0.10);
+}
+.glass-strong {
+    box-shadow: var(--app-shadow-strong), inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -1px 0 rgb(0 0 0 / 0.10);
+}
+
+/* Decorative 3D torus ring (orange/yellow gradient), floats slowly behind
+   content. Pure CSS: a gradient disc masked into a ring. */
+.app-ring {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: linear-gradient(140deg, #fde68a, #f59e0b 45%, #f97316);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 15px), #000 calc(100% - 14px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 15px), #000 calc(100% - 14px));
+    filter: drop-shadow(0 18px 24px rgb(249 115 22 / 0.35));
+    opacity: 0.9;
+    animation: ring-float 9s ease-in-out infinite alternate;
+    will-change: transform;
+}
+@keyframes ring-float {
+    from { transform: translate3d(0, 0, 0) rotate(-4deg); }
+    to { transform: translate3d(1.1rem, -0.9rem, 0) rotate(5deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

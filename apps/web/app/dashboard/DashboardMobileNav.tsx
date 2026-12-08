@@ -8,6 +8,7 @@ import { cn } from "cn";
 import { MonthPicker } from "@/components/dashboard/MonthPicker";
 import { useDashboard } from "@/components/dashboard/DashboardContext";
 import { HeaderActions } from "@/components/header-actions";
+import { StyleThemeToggle } from "@/components/style-theme-toggle";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { t } from "@/lib/lang";
 import {
@@ -149,7 +150,7 @@ export function DashboardMobileNav() {
   return (
     <>
       {/* Sticky Mobile App Bar */}
-      <header className="dark sticky top-0 z-30 border-b border-violet-500/20 bg-purple-950/90 backdrop-blur-md lg:hidden">
+      <header className="app-mobile-header dark sticky top-0 z-30 border-b border-violet-500/20 bg-purple-950/90 backdrop-blur-md lg:hidden">
         <div className="flex h-14 items-center gap-1.5 px-2.5">
           {/* Left zone: Hamburger (opens the same drawer as the More tab) */}
           <button
@@ -229,6 +230,9 @@ export function DashboardMobileNav() {
               <MobileNavSection title={nav.sectionTitles.people} items={nav.people} pathname={pathname} monthParam={monthParam} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
             </nav>
             <div className="border-t border-violet-500/20 px-3 py-3">
+              <div className="mb-2.5 flex justify-center">
+                <StyleThemeToggle />
+              </div>
               <div className="flex justify-center py-1.5">
                 <HeaderActions currentLang={lang} variant="sidebar" showSignOut={true} orientation="horizontal" />
               </div>
