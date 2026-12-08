@@ -5,13 +5,12 @@
  * are never cached. Navigations always prefer the network and fall back to a
  * static offline page when the network is unavailable.
  */
-const VERSION = "v4";
+const VERSION = "v5";
 const CACHE_NAME = `massmanager-static-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE = [
   OFFLINE_URL,
-  "/logo.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
 ];
@@ -92,6 +91,28 @@ self.addEventListener("fetch", (event) => {
 
   // Everything else (especially /api/* and /api/auth/*) is left untouched.
   if (!isCacheableStatic(url.pathname)) return;
+
+  // Mutable statics (logo, favicon, manifest, offline page): network first so
+  // a replaced file is never stuck behind a stale cached copy; cache is only
+  // the offline fallback.
+  if (STATIC_PATHS.includes(url.pathname)) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        try {
+          const response = await fetch(request);
+          if (response && response.ok && response.type === "basic") {
+            cache.put(request, response.clone()).catch(() => undefined);
+          }
+          return response;
+        } catch {
+          const cached = await cache.match(request);
+          return cached || new Response("", { status: 503, statusText: "Offline" });
+        }
+      })(),
+    );
+    return;
+  }
 
   event.respondWith(
     (async () => {
