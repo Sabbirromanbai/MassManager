@@ -109,7 +109,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
         icon={<LayoutDashboard className="size-5" />}
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
         <StatCard
           title={t(lang, "summary.totalBazar")}
           value={formatCurrency(stats.totalBazar)}
@@ -183,7 +183,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
               {t(lang, "quickActions.title")}
             </h2>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {isManager ? (
               <>
                 <ActionLink
@@ -276,21 +276,21 @@ function StatCard({ title, value, icon, iconTint, variant, delay = 0 }: StatCard
   return (
     <div
       className={cn(
-        "glass rounded-2xl border app-border p-5 hover-lift animate-fade-in-up transition-colors",
+        "glass rounded-2xl border app-border p-3.5 hover-lift animate-fade-in-up transition-colors sm:p-5",
         delayClass,
         variant === "negative" && "border-red-500/30"
       )}
     >
       <div className="flex items-center justify-center">
-        <div className={`flex size-10 items-center justify-center rounded-xl ${tintClass}`}>
+        <div className={`flex size-9 items-center justify-center rounded-xl sm:size-10 ${tintClass}`}>
           {icon}
         </div>
       </div>
-      <div className="mt-4 text-center">
+      <div className="mt-2.5 text-center sm:mt-4">
         <p className="text-xs font-medium uppercase tracking-wide app-text-muted">
           {title}
         </p>
-        <p className="mt-1 break-words text-xl font-bold tabular-nums app-text sm:text-2xl">{value}</p>
+        <p className="mt-1 break-words text-lg font-bold tabular-nums app-text sm:text-2xl">{value}</p>
       </div>
     </div>
   );
@@ -309,7 +309,7 @@ function ActionLink({ href, icon, label, fullWidth }: ActionLinkProps) {
       href={href}
       className={cn(
         "glass group flex flex-col items-center justify-center gap-2 rounded-2xl border app-border p-4 text-center transition-colors hover:app-surface-strong hover-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70",
-        fullWidth && "sm:col-span-3"
+        fullWidth && "col-span-2 sm:col-span-3"
       )}
     >
       <div className="flex size-10 items-center justify-center rounded-xl app-tint-emerald app-text-emerald transition-transform duration-200 group-hover:scale-110">

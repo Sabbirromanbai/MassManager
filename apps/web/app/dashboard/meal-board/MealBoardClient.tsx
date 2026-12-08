@@ -1141,7 +1141,8 @@ export function MealBoardClient({
         <h3 className="mb-3 text-base font-semibold app-text sm:text-lg">
           {t(lang, "pages.mealBoard.registerGrid")}
         </h3>
-        <div className="overflow-x-auto overscroll-x-contain">
+        <p className="mb-2 text-[11px] app-text-faint lg:hidden" aria-hidden="true">⟵ {t(lang, "common.scrollHint")} ⟶</p>
+        <div className="register-scroll overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-max text-sm app-text">
             <caption className="sr-only">{t(lang, "pages.mealBoard.registerGrid")}</caption>
             <thead>

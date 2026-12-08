@@ -70,7 +70,7 @@ export function MonthlyClient({
   return (
     <div className="space-y-6">
       {isManager && totals && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
           <SummaryCard
             title={t(lang, "pages.monthly.totalBazar")}
             value={formatAmount(totals.totalBazar, lang)}
@@ -362,20 +362,20 @@ function SummaryCard({ title, value, icon, tint, delay = 0 }: SummaryCardProps) 
   return (
     <div
       className={cn(
-        "glass rounded-2xl border app-border p-5 hover-lift animate-fade-in-up transition-colors",
+        "glass rounded-2xl border app-border p-3.5 hover-lift animate-fade-in-up transition-colors sm:p-5",
         delayClass
       )}
     >
       <div className="flex items-center justify-between">
-        <div className={`flex size-10 items-center justify-center rounded-xl ${tintClass}`}>
+        <div className={`flex size-9 items-center justify-center rounded-xl sm:size-10 ${tintClass}`}>
           {icon}
         </div>
       </div>
-      <div className="mt-4">
+      <div className="mt-2.5 sm:mt-4">
         <p className="text-xs font-medium uppercase tracking-wide app-text-muted">
           {title}
         </p>
-        <p className="mt-1 break-words text-xl font-bold tabular-nums app-text sm:text-2xl">
+        <p className="mt-1 break-words text-lg font-bold tabular-nums app-text sm:text-2xl">
           {value}
         </p>
       </div>

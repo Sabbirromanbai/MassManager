@@ -123,7 +123,7 @@ export function DashboardMobileNav() {
       >
         <span
           className={cn(
-            "flex items-center justify-center rounded-full px-4 py-1 transition-all duration-200 group-active:scale-95",
+            "flex items-center justify-center rounded-full px-3 py-1 transition-all duration-200 group-active:scale-95",
             active && "nav-active-pill text-white"
           )}
         >
@@ -150,11 +150,11 @@ export function DashboardMobileNav() {
     <>
       {/* Sticky Mobile App Bar */}
       <header className="dark sticky top-0 z-30 border-b border-violet-500/20 bg-purple-950/90 backdrop-blur-md lg:hidden">
-        <div className="flex h-14 items-center gap-2 px-3">
+        <div className="flex h-14 items-center gap-1.5 px-2.5">
           {/* Left zone: Hamburger (opens the same drawer as the More tab) */}
           <button
             onClick={() => setSidebarOpen(true)}
-            className="flex-none rounded-lg p-2 text-violet-100 transition-colors hover:app-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70"
+            className="flex-none rounded-lg p-1.5 text-violet-100 transition-colors hover:app-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70"
             aria-label="Open menu"
             aria-expanded={sidebarOpen}
             aria-controls="dashboard-mobile-drawer"
@@ -164,16 +164,16 @@ export function DashboardMobileNav() {
 
           {/* Middle zone: Logo + Title */}
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 shadow-[0_0_12px_rgba(217,70,239,0.3)]">
-              <img src="/logo.png" alt="Mess Manager" className="size-6 rounded-md" />
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 shadow-[0_0_12px_rgba(217,70,239,0.3)]">
+              <img src="/logo.png" alt="Mess Manager" className="size-5 rounded-md" />
             </div>
-            <span className="truncate bg-gradient-to-r from-white to-violet-200 bg-clip-text text-base font-bold text-transparent sm:text-lg">
+            <span className="whitespace-nowrap bg-gradient-to-r from-white to-violet-200 bg-clip-text text-[15px] font-bold text-transparent sm:text-lg">
               Mess Manager
             </span>
           </div>
 
           {/* Right zone: Notifications + Theme + Language + Sign Out */}
-          <div className="flex flex-none items-center gap-1.5">
+          <div className="flex flex-none items-center gap-1">
             <NotificationBell lang={lang} variant="mobile" />
             <HeaderActions currentLang={lang} variant="header" showSignOut={true} />
           </div>
@@ -274,7 +274,7 @@ export function DashboardMobileNav() {
           raised, animated gradient hexagon in the centre, like the
           reference app's centre logo button. */}
       <nav className="mobile-nav-bar" aria-label="Primary">
-        <div className="flex w-full items-end px-1 pb-1">
+        <div className="flex w-full min-w-0 items-end px-1 pb-1">
           {tabs.slice(0, 2).map((item) => renderTab(item))}
           <div className="flex min-w-0 flex-1 flex-col items-center justify-center px-1">
             <button

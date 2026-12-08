@@ -66,14 +66,14 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="dark relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-purple-950 px-4 py-10">
+    <div className="dark relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-purple-950 px-4 py-6">
       <div className="absolute inset-0 z-0">
         <div className="absolute inset-0 bg-gradient-to-br from-[#160b31] via-[#1d0f42]/95 to-[#2a1154]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(217,70,239,0.1),transparent_60%)]" />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
-        <header className="mb-6 flex items-center justify-between gap-3">
+        <header className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 shadow-[0_0_20px_rgba(217,70,239,0.35)]">
               <img src="/logo.png" alt="Mess Manager" className="size-9 rounded-xl" />
@@ -90,8 +90,8 @@ export default function SignUpPage() {
           <HeaderActions currentLang={lang} showSignOut={false} />
         </header>
 
-        <div className="glass-strong rounded-2xl border app-border p-6 shadow-[0_12px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl md:p-8">
-          <h1 className="mb-6 text-center text-2xl font-bold tracking-tight app-text">
+        <div className="glass-strong rounded-2xl border app-border p-5 shadow-[0_12px_40px_rgba(0,0,0,0.25)] backdrop-blur-xl md:p-6">
+          <h1 className="mb-4 text-center text-2xl font-bold tracking-tight app-text">
             {t(lang, "pages.signUp.title")}
           </h1>
 

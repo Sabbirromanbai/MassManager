@@ -40,14 +40,14 @@ export function MonthPicker() {
 
   return (
     <div
-      className="glass-subtle flex items-center gap-1.5 rounded-2xl px-2 py-1.5"
+      className="glass-subtle flex items-center gap-1 rounded-2xl px-1.5 py-1.5"
       role="group"
       aria-label="Month picker"
     >
       <Button
         variant="ghost"
         size="icon"
-        className="app-text hover:app-surface-strong"
+        className="app-text h-8 w-8 shrink-0 hover:app-surface-strong"
         onClick={() => goToMonth(shiftMonth(month, -1))}
         disabled={isPending}
         aria-label="Previous month"
@@ -59,12 +59,12 @@ export function MonthPicker() {
         value={month}
         onChange={(event) => goToMonth(event.target.value)}
         aria-label="Select month"
-        className="app-surface app-text rounded-lg border app-border px-2 py-1.5 text-sm font-medium [color-scheme:light] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70 dark:[color-scheme:dark]"
+        className="app-surface app-text w-[11rem] shrink-0 rounded-lg border app-border px-2 py-1.5 text-center text-sm font-medium [color-scheme:light] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70 dark:[color-scheme:dark]"
       />
       <Button
         variant="ghost"
         size="icon"
-        className="app-text hover:app-surface-strong"
+        className="app-text h-8 w-8 shrink-0 hover:app-surface-strong"
         onClick={() => goToMonth(shiftMonth(month, 1))}
         disabled={isPending}
         aria-label="Next month"

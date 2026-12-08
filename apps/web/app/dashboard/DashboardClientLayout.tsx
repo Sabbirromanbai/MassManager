@@ -37,8 +37,8 @@ export function DashboardClientLayout({
         <DashboardSidebar />
         <div className="relative flex min-w-0 flex-1 flex-col">
           <DashboardMobileNav />
-          <main className="relative z-10 flex-1 px-4 pb-28 pt-4 sm:px-6 md:pt-6 lg:px-8 lg:pb-8 lg:pt-8">
-            <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+          <main className="relative z-10 flex-1 overflow-x-clip px-4 pb-24 pt-4 sm:px-6 md:pt-6 lg:px-8 lg:pb-8 lg:pt-8">
+            <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
               <div className="absolute inset-0 bg-gradient-to-br from-[#160b31] via-[#1d0f42] to-[#2a1154]" />
               <div className="app-blob left-[-6rem] top-[-6rem] bg-fuchsia-600/30" />
               <div className="app-blob right-[-7rem] top-1/3 bg-orange-500/20" />

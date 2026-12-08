@@ -488,6 +488,8 @@
 .mobile-nav-bar {
   @apply fixed z-40 flex lg:hidden;
   inset-inline: 0.75rem;
+  max-width: calc(100vw - 1.5rem);
+  box-sizing: border-box;
   bottom: calc(env(safe-area-inset-bottom) + 0.65rem);
   border-radius: 1.75rem;
   border: 1px solid rgb(255 255 255 / 0.16);
@@ -542,6 +544,11 @@
 @keyframes nav-dot-glow {
   0%, 100% { opacity: 0.65; box-shadow: 0 0 6px rgb(249 115 22 / 0.7); }
   50% { opacity: 1; box-shadow: 0 0 12px rgb(249 115 22 / 0.95); }
+}
+
+.register-scroll {
+  box-shadow: inset -20px 0 20px -20px rgb(10 4 28 / 0.6), inset 20px 0 20px -20px rgb(10 4 28 / 0.35);
+  scrollbar-width: thin;
 }
 
 .nav-item-btn {

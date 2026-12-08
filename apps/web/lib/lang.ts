@@ -407,6 +407,7 @@ export const dict: Record<Lang, Record<string, unknown>> = {
       noDataYet: "এখনও ডেটা নেই",
       mealEntriesWillAppear: "মিল এন্ট্রিগুলো এখানে দেখাবে",
       bazarEntriesWillAppear: "বাজার এন্ট্রিগুলো এখানে দেখাবে",
+      scrollHint: "সব দিন দেখতে পাশে স্ক্রল করুন",
     },
     toasts: {
       title: "বিজ্ঞপ্তি",
@@ -825,6 +826,7 @@ export const dict: Record<Lang, Record<string, unknown>> = {
       noDataYet: "No data yet",
       mealEntriesWillAppear: "Meal entries will appear here",
       bazarEntriesWillAppear: "Bazar entries will appear here",
+      scrollHint: "Scroll sideways to see all days",
     },
     toasts: {
       title: "Notifications",
