@@ -329,7 +329,7 @@ export function NotificationBell({
             {t(lang, "notifications.title")}
           </h3>
           {unreadCount > 0 && (
-            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold app-text-emerald">
+            <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold app-text-emerald">
               {unreadCount}
             </span>
           )}
@@ -406,14 +406,14 @@ export function NotificationBell({
                 disabled={markingId === notification.id}
                 className={cn(
                   "flex w-full gap-3 px-4 py-3 text-left transition-colors hover:app-surface-strong disabled:opacity-60",
-                  !notification.readAt && "bg-emerald-500/5"
+                  !notification.readAt && "bg-violet-500/5"
                 )}
               >
                 <span className="mt-1.5 flex w-2 shrink-0 justify-center">
                   {notification.readAt ? (
                     <Check className="size-3 app-text-faint" />
                   ) : (
-                    <span className="size-2 rounded-full bg-emerald-400" />
+                    <span className="size-2 rounded-full bg-fuchsia-400" />
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -455,7 +455,7 @@ export function NotificationBell({
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold leading-4 text-white shadow-[0_0_8px_rgba(16,185,129,0.6)]"
+            className="absolute -right-1 -top-1 flex min-w-4 items-center justify-center rounded-full bg-violet-500 px-1 text-[10px] font-bold leading-4 text-white shadow-[0_0_8px_rgba(217,70,239,0.6)]"
           >
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>

@@ -1,21 +1,33 @@
 import type { Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Poppins, Plus_Jakarta_Sans, Hind_Siliguri } from "next/font/google"
 import { cookies } from "next/headers"
 
 import "@workspace/ui/globals.css"
 import { ThemeProviderWrapper } from "@/components/theme-provider"
 import { ServiceWorkerRegister } from "@/components/service-worker-register"
+import { SplashScreen } from "@/components/splash-screen"
 import { cn } from "@workspace/ui/lib/utils";
 
 export const viewport: Viewport = {
-  themeColor: "#00834b",
+  themeColor: "#160b31",
 }
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
+const fontDisplay = Poppins({
   subsets: ["latin"],
-  variable: "--font-mono",
+  weight: ["600", "700", "800"],
+  variable: "--font-display",
+})
+
+const fontBody = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-body",
+})
+
+const fontBn = Hind_Siliguri({
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-bn",
 })
 
 export default async function RootLayout({
@@ -30,10 +42,11 @@ export default async function RootLayout({
     <html
       lang={lang}
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
+      className={cn("antialiased", fontDisplay.variable, fontBody.variable, fontBn.variable, "font-sans")}
     >
       <body className="min-h-dvh overflow-x-hidden">
         <ServiceWorkerRegister />
+        <SplashScreen />
         <ThemeProviderWrapper>{children}</ThemeProviderWrapper>
       </body>
     </html>

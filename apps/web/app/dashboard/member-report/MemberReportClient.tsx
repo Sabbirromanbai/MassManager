@@ -601,7 +601,7 @@ export function MemberReportClient({
                   setSelectedId((event.target as HTMLSelectElement).value)
                 }
                 disabled={members.length === 0}
-                className="glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60"
+                className="glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/60 disabled:cursor-not-allowed disabled:opacity-60"
                 aria-label={t(lang, "pages.memberReport.selectMember")}
               >
                 {members.map((member) => (
@@ -689,7 +689,7 @@ export function MemberReportClient({
         {shareNotice && (
           <p
             role="status"
-            className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs app-text-emerald"
+            className="mt-3 rounded-lg border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-xs app-text-emerald"
           >
             {shareNotice}
           </p>

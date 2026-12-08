@@ -308,7 +308,7 @@ function ActionLink({ href, icon, label, fullWidth }: ActionLinkProps) {
     <Link
       href={href}
       className={cn(
-        "glass group flex flex-col items-center justify-center gap-2 rounded-2xl border app-border p-4 text-center transition-colors hover:app-surface-strong hover-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+        "glass group flex flex-col items-center justify-center gap-2 rounded-2xl border app-border p-4 text-center transition-colors hover:app-surface-strong hover-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70",
         fullWidth && "sm:col-span-3"
       )}
     >

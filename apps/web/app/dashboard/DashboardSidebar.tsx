@@ -76,29 +76,29 @@ export function DashboardSidebar() {
   return (
     <aside
       className={cn(
-        "dark hidden shrink-0 flex-col border-r border-emerald-500/15 bg-gradient-to-b from-green-950 via-green-950 to-emerald-950/90 text-green-50 shadow-[4px_0_24px_rgba(0,0,0,0.25)] backdrop-blur-md transition-[width] duration-300 lg:sticky lg:top-0 lg:flex lg:h-dvh",
+        "dark hidden shrink-0 flex-col border-r border-violet-500/15 bg-gradient-to-b from-purple-950 via-purple-950 to-purple-950/90 text-violet-50 shadow-[4px_0_24px_rgba(0,0,0,0.25)] backdrop-blur-md transition-[width] duration-300 lg:sticky lg:top-0 lg:flex lg:h-dvh",
         collapsed ? "w-16" : "w-64"
       )}
     >
-      <div className="flex h-16 items-center justify-between border-b border-emerald-500/15 px-4">
+      <div className="flex h-16 items-center justify-between border-b border-violet-500/15 px-4">
         {!collapsed && (
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-[0_0_16px_rgba(16,185,129,0.35)]">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 shadow-[0_0_16px_rgba(217,70,239,0.35)]">
               <img src="/logo.png" alt="Mess Manager" className="size-7 rounded-lg" />
             </div>
-            <span className="truncate bg-gradient-to-r from-white to-emerald-200 bg-clip-text text-lg font-bold text-transparent">
+            <span className="truncate bg-gradient-to-r from-white to-violet-200 bg-clip-text text-lg font-bold text-transparent">
               Mess Manager
             </span>
           </div>
         )}
         {collapsed && (
-          <div className="mx-auto flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-[0_0_16px_rgba(16,185,129,0.35)]">
+          <div className="mx-auto flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 shadow-[0_0_16px_rgba(217,70,239,0.35)]">
             <img src="/logo.png" alt="Mess Manager" className="size-7 rounded-lg" />
           </div>
         )}
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="rounded-lg p-1.5 text-green-200 transition-colors hover:app-surface-strong hover:app-text"
+          className="rounded-lg p-1.5 text-violet-200 transition-colors hover:app-surface-strong hover:app-text"
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}
@@ -149,7 +149,7 @@ export function DashboardSidebar() {
         />
       </nav>
 
-      <div className="border-t border-emerald-500/15 p-3">
+      <div className="border-t border-violet-500/15 p-3">
         <div className="flex justify-center pt-1 pb-3">
           <HeaderActions currentLang={lang} variant="sidebar" showSignOut={true} />
         </div>
@@ -158,22 +158,22 @@ export function DashboardSidebar() {
           <div className="space-y-3">
             <div className="rounded-xl border app-border app-surface p-3 backdrop-blur-sm">
               <div className="mb-1 flex items-center justify-between text-xs">
-                <span className="text-green-300">{t(lang, "summary.totalBazar")}</span>
+                <span className="text-violet-200">{t(lang, "summary.totalBazar")}</span>
                 <span className="font-medium app-text">৳0</span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-green-300">{t(lang, "summary.cashInHand")}</span>
+                <span className="text-violet-200">{t(lang, "summary.cashInHand")}</span>
                 <span className="font-medium app-text">৳0</span>
               </div>
             </div>
 
             <div className="flex items-center gap-3 rounded-xl border app-border app-surface p-2.5 backdrop-blur-sm transition-colors hover:app-surface-strong">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-[0_0_12px_rgba(16,185,129,0.3)]">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 shadow-[0_0_12px_rgba(217,70,239,0.3)]">
                 <User className="size-4" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium app-text">{userName}</p>
-                <p className="text-xs text-green-400">
+                <p className="text-xs text-fuchsia-300">
                   {isManager ? (
                     <span className="flex items-center gap-1">
                       <BadgeCheck className="size-3" />
@@ -191,13 +191,13 @@ export function DashboardSidebar() {
         {collapsed && (
           <div className="flex flex-col items-center gap-2">
             <button
-              className="rounded-lg p-1.5 text-green-200 transition-colors hover:app-surface-strong hover:app-text"
+              className="rounded-lg p-1.5 text-violet-200 transition-colors hover:app-surface-strong hover:app-text"
               title="Mess Manager"
             >
               <Building2 className="size-5" />
             </button>
             <button
-              className="rounded-lg p-1.5 text-green-200 transition-colors hover:app-surface-strong hover:app-text"
+              className="rounded-lg p-1.5 text-violet-200 transition-colors hover:app-surface-strong hover:app-text"
               title={userName}
             >
               <User className="size-5" />
@@ -240,18 +240,18 @@ function SidebarSection({ title, items, pathname, monthParam, collapsed, lang, l
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   linkBase,
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70",
                   active
-                    ? "bg-emerald-500/15 app-text shadow-[inset_0_0_0_1px_rgba(16,185,129,0.25)]"
-                    : "text-green-200 hover:app-surface-strong hover:app-text",
+                    ? "bg-violet-500/15 app-text shadow-[inset_0_0_0_1px_rgba(217,70,239,0.25)]"
+                    : "text-violet-200 hover:app-surface-strong hover:app-text",
                   collapsed && "justify-center px-2"
                 )}
                 title={collapsed ? t(lang, item.labelKey) : undefined}
               >
                 {active && (
-                  <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]" />
+                  <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-fuchsia-400 shadow-[0_0_10px_rgba(240,171,252,0.7)]" />
                 )}
-                <span className={cn("transition-transform duration-200", active ? "app-text-emerald" : "text-green-300 group-hover:app-text-emerald")}>
+                <span className={cn("transition-transform duration-200", active ? "app-text-emerald" : "text-violet-200 group-hover:app-text-emerald")}>
                   {item.icon}
                 </span>
                 {!collapsed && <span className="truncate">{t(lang, item.labelKey)}</span>}

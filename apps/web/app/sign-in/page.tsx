@@ -11,7 +11,7 @@ import { t } from "@/lib/lang";
 type Lang = "bn" | "en";
 
 const fieldClass =
-  "glass w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60 placeholder:app-text-faint";
+  "glass w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/60 disabled:cursor-not-allowed disabled:opacity-60 placeholder:app-text-faint";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -64,25 +64,20 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="dark relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-green-950 px-4 py-10">
+    <div className="dark relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-purple-950 px-4 py-10">
       <div className="absolute inset-0 z-0">
-        <img
-          src="/background.jpg"
-          alt=""
-          className="h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/70 to-emerald-950/60" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.1),transparent_60%)]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#160b31] via-[#1d0f42]/95 to-[#2a1154]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(217,70,239,0.1),transparent_60%)]" />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
         <header className="mb-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-[0_0_20px_rgba(16,185,129,0.35)]">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 shadow-[0_0_20px_rgba(217,70,239,0.35)]">
               <img src="/logo.png" alt="Mess Manager" className="size-9 rounded-xl" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-lg font-bold bg-gradient-to-r from-white to-emerald-200 bg-clip-text text-transparent">
+              <p className="truncate text-lg font-bold bg-gradient-to-r from-white to-violet-200 bg-clip-text text-transparent">
                 Mess Manager
               </p>
               <p className="text-xs app-text-muted">
@@ -154,7 +149,7 @@ export default function SignInPage() {
 
             <Button
               type="submit"
-              className="w-full rounded-xl bg-emerald-500 text-white transition-colors hover:bg-emerald-500/90 disabled:opacity-60"
+              className="w-full rounded-xl bg-violet-500 text-white transition-colors hover:bg-violet-500/90 disabled:opacity-60"
               disabled={loading}
             >
               {loading ? (

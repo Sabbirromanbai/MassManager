@@ -30,7 +30,7 @@ export interface BazarClientProps {
 const cardClass =
   "glass-strong rounded-2xl border app-border p-4 md:p-5 transition-all duration-200";
 const fieldClass =
-  "glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60 placeholder:app-text-faint";
+  "glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/60 disabled:cursor-not-allowed disabled:opacity-60 placeholder:app-text-faint";
 const labelClass =
   "mb-1.5 block text-xs font-medium uppercase tracking-wide app-text-muted";
 

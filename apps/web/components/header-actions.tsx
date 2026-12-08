@@ -21,7 +21,7 @@ interface HeaderActionsProps {
   orientation?: Orientation;
 }
 
-const baseButtonClass = "rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70";
+const baseButtonClass = "rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70";
 const headerButtonClass =
   "h-9 w-9 app-surface-strong app-border app-text hover:app-surface-hover";
 const sidebarButtonClass =

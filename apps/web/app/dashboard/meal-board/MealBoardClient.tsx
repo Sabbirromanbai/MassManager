@@ -72,7 +72,7 @@ const cardClass = "glass-strong rounded-2xl border app-border p-4 md:p-5 transit
 const labelClass =
   "mb-1.5 block text-xs font-medium uppercase tracking-wide app-text-faint";
 const fieldClass =
-  "glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors [color-scheme:light] focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60 dark:[color-scheme:dark]";
+  "glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors [color-scheme:light] focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/60 disabled:cursor-not-allowed disabled:opacity-60 dark:[color-scheme:dark]";
 const iconWrapBase =
   "flex size-9 shrink-0 items-center justify-center rounded-lg";
 
@@ -809,7 +809,7 @@ export function MealBoardClient({
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleMemberSelection(memberId)}
-                        className="size-4 shrink-0 accent-emerald-500"
+                        className="size-4 shrink-0 accent-violet-500"
                       />
                       <span className="truncate">{member.name}</span>
                     </label>
@@ -859,7 +859,7 @@ export function MealBoardClient({
                     aria-pressed={mealCount === value}
                     onClick={() => setMealCount(value)}
                     className={cn(
-                      "app-button-motion min-h-11 min-w-12 rounded-md px-3 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                      "app-button-motion min-h-11 min-w-12 rounded-md px-3 py-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70",
                       mealCount === value
                         ? "app-primary-button shadow-sm"
                         : "app-text-muted hover:app-surface-strong hover:app-text"
@@ -936,7 +936,7 @@ export function MealBoardClient({
             <p
               role="status"
               aria-live="polite"
-              className="mt-3 break-words rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-sm app-text-emerald"
+              className="mt-3 break-words rounded-lg border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-sm app-text-emerald"
             >
               {mealResult}
             </p>
@@ -1158,7 +1158,7 @@ export function MealBoardClient({
                       className={cn(
                         "min-w-11 px-1 py-3 text-center align-bottom font-medium",
                         friday
-                          ? "bg-emerald-500/10 app-text-emerald"
+                          ? "bg-violet-500/10 app-text-emerald"
                           : "app-text-muted"
                       )}
                     >
@@ -1167,7 +1167,7 @@ export function MealBoardClient({
                           {day}
                           {friday && (
                             <span
-                              className="size-1.5 rounded-full bg-emerald-400"
+                              className="size-1.5 rounded-full bg-fuchsia-400"
                               aria-hidden="true"
                             />
                           )}
@@ -1253,7 +1253,7 @@ export function MealBoardClient({
 
               {sortedEggMembers.length > 0 ? (
                 <>
-                  <tr className="bg-emerald-500/10">
+                  <tr className="bg-violet-500/10">
                     <td
                       colSpan={days.length + 2}
                       className="px-3 py-2.5 font-semibold app-text-emerald"
@@ -1595,7 +1595,7 @@ export function MealBoardClient({
                 aria-pressed={mealOffFilter === "pending"}
                 onClick={() => setMealOffFilter("pending")}
                 className={cn(
-                  "app-button-motion rounded-md px-3 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                  "app-button-motion rounded-md px-3 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70",
                   mealOffFilter === "pending"
                     ? "app-primary-button"
                     : "app-text-muted hover:app-surface-strong hover:app-text"
@@ -1608,7 +1608,7 @@ export function MealBoardClient({
                 aria-pressed={mealOffFilter === "all"}
                 onClick={() => setMealOffFilter("all")}
                 className={cn(
-                  "app-button-motion rounded-md px-3 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                  "app-button-motion rounded-md px-3 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70",
                   mealOffFilter === "all"
                     ? "app-primary-button"
                     : "app-text-muted hover:app-surface-strong hover:app-text"
@@ -1632,7 +1632,7 @@ export function MealBoardClient({
             <p
               role="status"
               aria-live="polite"
-              className="mb-3 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-sm app-text-emerald"
+              className="mb-3 rounded-lg border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-sm app-text-emerald"
             >
               {mealOffNotice}
             </p>
@@ -1819,7 +1819,7 @@ export function MealBoardClient({
               */}
               <button
                 type="button"
-                className="app-button-motion inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/70 disabled:cursor-not-allowed disabled:border-emerald-700/30 disabled:bg-emerald-700/10 disabled:text-emerald-900 disabled:shadow-none dark:border-emerald-400 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 dark:disabled:border-emerald-300/30 dark:disabled:bg-emerald-300/10 dark:disabled:text-emerald-100"
+                className="app-button-motion inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-purple-700 bg-purple-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-purple-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/70 disabled:cursor-not-allowed disabled:border-purple-700/30 disabled:bg-purple-700/10 disabled:text-purple-900 disabled:shadow-none dark:border-fuchsia-400 dark:bg-fuchsia-400 dark:text-purple-950 dark:hover:bg-pink-300 dark:disabled:border-pink-300/30 dark:disabled:bg-pink-300/10 dark:disabled:text-violet-100"
                 onClick={handleMealOffRequest}
                 disabled={requestingMealOff || !canRequestMealOff}
               >

@@ -59,7 +59,7 @@ export function MonthPicker() {
         value={month}
         onChange={(event) => goToMonth(event.target.value)}
         aria-label="Select month"
-        className="app-surface app-text rounded-lg border app-border px-2 py-1.5 text-sm font-medium [color-scheme:light] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 dark:[color-scheme:dark]"
+        className="app-surface app-text rounded-lg border app-border px-2 py-1.5 text-sm font-medium [color-scheme:light] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70 dark:[color-scheme:dark]"
       />
       <Button
         variant="ghost"

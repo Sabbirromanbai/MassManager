@@ -107,18 +107,54 @@ export function DashboardMobileNav() {
     };
   }, [sidebarOpen]);
 
+  function renderTab(item: NavItem) {
+    const active = pathname === item.href;
+    const href = monthParam ? `${item.href}?month=${monthParam}` : item.href;
+    return (
+      <Link
+        key={item.href}
+        href={href}
+        className={cn(
+          "nav-item-btn group",
+          active ? "text-pink-300" : "text-violet-100/65 hover:text-white"
+        )}
+        aria-current={active ? "page" : undefined}
+        aria-label={t(lang, item.labelKey)}
+      >
+        <span
+          className={cn(
+            "flex items-center justify-center rounded-full px-4 py-1 transition-all duration-200 group-active:scale-95",
+            active && "nav-active-pill text-white"
+          )}
+        >
+          {item.icon}
+        </span>
+        <span className="w-full truncate text-center text-[11px] font-medium leading-tight">
+          {t(lang, item.labelKey)}
+        </span>
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute bottom-1 h-1 w-5 rounded-full bg-gradient-to-r from-fuchsia-400 to-orange-400 opacity-0",
+            active && "nav-active-dot opacity-100"
+          )}
+        />
+      </Link>
+    );
+  }
+
   const linkBase =
     "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200";
 
   return (
     <>
       {/* Sticky Mobile App Bar */}
-      <header className="dark sticky top-0 z-30 border-b border-emerald-500/20 bg-green-950/90 backdrop-blur-md lg:hidden">
+      <header className="dark sticky top-0 z-30 border-b border-violet-500/20 bg-purple-950/90 backdrop-blur-md lg:hidden">
         <div className="flex h-14 items-center gap-2 px-3">
           {/* Left zone: Hamburger (opens the same drawer as the More tab) */}
           <button
             onClick={() => setSidebarOpen(true)}
-            className="flex-none rounded-lg p-2 text-green-100 transition-colors hover:app-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+            className="flex-none rounded-lg p-2 text-violet-100 transition-colors hover:app-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70"
             aria-label="Open menu"
             aria-expanded={sidebarOpen}
             aria-controls="dashboard-mobile-drawer"
@@ -128,10 +164,10 @@ export function DashboardMobileNav() {
 
           {/* Middle zone: Logo + Title */}
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-[0_0_12px_rgba(16,185,129,0.3)]">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 shadow-[0_0_12px_rgba(217,70,239,0.3)]">
               <img src="/logo.png" alt="Mess Manager" className="size-6 rounded-md" />
             </div>
-            <span className="truncate bg-gradient-to-r from-white to-emerald-200 bg-clip-text text-base font-bold text-transparent sm:text-lg">
+            <span className="truncate bg-gradient-to-r from-white to-violet-200 bg-clip-text text-base font-bold text-transparent sm:text-lg">
               Mess Manager
             </span>
           </div>
@@ -165,20 +201,20 @@ export function DashboardMobileNav() {
             role="dialog"
             aria-modal="true"
             aria-label="Dashboard navigation"
-            className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col border-r border-emerald-500/20 bg-gradient-to-b from-green-950/98 to-emerald-950/98 shadow-[4px_0_32px_rgba(0,0,0,0.4)] backdrop-blur-xl"
+            className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col border-r border-violet-500/20 bg-gradient-to-b from-purple-950/98 to-purple-950/98 shadow-[4px_0_32px_rgba(0,0,0,0.4)] backdrop-blur-xl"
           >
-            <div className="flex h-16 items-center justify-between border-b border-emerald-500/20 px-4">
+            <div className="flex h-16 items-center justify-between border-b border-violet-500/20 px-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 shadow-[0_0_16px_rgba(16,185,129,0.35)]">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 shadow-[0_0_16px_rgba(217,70,239,0.35)]">
                   <img src="/logo.png" alt="Mess Manager" className="size-7 rounded-lg" />
                 </div>
-                <span className="text-lg font-bold bg-gradient-to-r from-white to-emerald-200 bg-clip-text text-transparent">
+                <span className="text-lg font-bold bg-gradient-to-r from-white to-violet-200 bg-clip-text text-transparent">
                   Mess Manager
                 </span>
               </div>
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="rounded-lg p-2 text-green-100 transition-colors hover:app-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+                className="rounded-lg p-2 text-violet-100 transition-colors hover:app-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70"
                 aria-label="Close menu"
               >
                 <X className="size-6" />
@@ -192,29 +228,29 @@ export function DashboardMobileNav() {
               )}
               <MobileNavSection title={nav.sectionTitles.people} items={nav.people} pathname={pathname} monthParam={monthParam} onClose={() => setSidebarOpen(false)} lang={lang} linkBase={linkBase} />
             </nav>
-            <div className="border-t border-emerald-500/20 px-3 py-3">
+            <div className="border-t border-violet-500/20 px-3 py-3">
               <div className="flex justify-center py-1.5">
                 <HeaderActions currentLang={lang} variant="sidebar" showSignOut={true} orientation="horizontal" />
               </div>
               <div className="mb-3 space-y-2">
                 <div className="rounded-lg border app-border app-surface p-2 backdrop-blur-sm">
                   <div className="mb-0.5 flex items-center justify-between text-xs">
-                    <span className="text-green-300">{t(lang, "summary.totalBazar")}</span>
+                    <span className="text-violet-200">{t(lang, "summary.totalBazar")}</span>
                     <span className="font-medium app-text">৳0</span>
                   </div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-green-300">{t(lang, "summary.cashInHand")}</span>
+                    <span className="text-violet-200">{t(lang, "summary.cashInHand")}</span>
                     <span className="font-medium app-text">৳0</span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 rounded-lg border app-border app-surface p-2 backdrop-blur-sm transition-colors hover:app-surface-strong">
-                  <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 shadow-[0_0_10px_rgba(16,185,129,0.3)]">
+                  <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 shadow-[0_0_10px_rgba(217,70,239,0.3)]">
                     <User className="size-3.5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium app-text">{userName}</p>
-                    <p className="text-xs text-green-400">
+                    <p className="text-xs text-fuchsia-300">
                       {isManager ? (
                         <span className="flex items-center gap-1">
                           <BadgeCheck className="size-2.5" />
@@ -233,62 +269,34 @@ export function DashboardMobileNav() {
         document.body
       )}
 
-      {/* Bottom Tab Bar */}
+      {/* Bottom Tab Bar — deep-purple glass bar (reference design):
+          destinations and behaviour unchanged; the "More" action sits in a
+          raised, animated gradient hexagon in the centre, like the
+          reference app's centre logo button. */}
       <nav className="mobile-nav-bar" aria-label="Primary">
-        <div className="flex w-full items-stretch px-1">
-          {tabs.map((item) => {
-            const active = pathname === item.href;
-            const href = monthParam ? `${item.href}?month=${monthParam}` : item.href;
-            return (
-              <Link
-                key={item.href}
-                href={href}
-                className={cn(
-                  "nav-item-btn group",
-                  active ? "text-emerald-300" : "text-green-100/70 hover:text-green-50"
-                )}
-                aria-current={active ? "page" : undefined}
-                aria-label={t(lang, item.labelKey)}
-              >
-                <span
-                  className={cn(
-                    "flex items-center justify-center rounded-full px-4 py-1 transition-all duration-200 group-active:scale-95",
-                    active &&
-                      "bg-emerald-500/25 shadow-[inset_0_0_0_1px_rgba(52,211,153,0.45)]"
-                  )}
-                >
-                  {item.icon}
-                </span>
-                <span className="w-full truncate text-center text-[11px] font-medium leading-tight">
-                  {t(lang, item.labelKey)}
-                </span>
-              </Link>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            className={cn(
-              "nav-item-btn group",
-              moreActive ? "text-emerald-300" : "text-green-100/70 hover:text-green-50"
-            )}
-            aria-label={t(lang, "nav.more")}
-            aria-expanded={sidebarOpen}
-            aria-controls="dashboard-mobile-drawer"
-          >
+        <div className="flex w-full items-end px-1 pb-1">
+          {tabs.slice(0, 2).map((item) => renderTab(item))}
+          <div className="flex min-w-0 flex-1 flex-col items-center justify-center px-1">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="nav-centre-btn -mt-7 flex size-14 shrink-0 items-center justify-center text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300"
+              aria-label={t(lang, "nav.more")}
+              aria-expanded={sidebarOpen}
+              aria-controls="dashboard-mobile-drawer"
+            >
+              <MoreHorizontal className="size-7" />
+            </button>
             <span
               className={cn(
-                "flex items-center justify-center rounded-full px-4 py-1 transition-all duration-200 group-active:scale-95",
-                moreActive &&
-                  "bg-emerald-500/25 shadow-[inset_0_0_0_1px_rgba(52,211,153,0.45)]"
+                "mt-1 w-full truncate text-center text-[11px] font-semibold leading-tight",
+                moreActive ? "text-pink-300" : "text-violet-100/70"
               )}
             >
-              <MoreHorizontal className="size-6" />
-            </span>
-            <span className="w-full truncate text-center text-[11px] font-medium leading-tight">
               {t(lang, "nav.more")}
             </span>
-          </button>
+          </div>
+          {tabs.slice(2).map((item) => renderTab(item))}
         </div>
       </nav>
     </>
@@ -324,16 +332,16 @@ function MobileNavSection({ title, items, pathname, monthParam, onClose, lang, l
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   linkBase,
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70",
                   active
-                    ? "bg-emerald-500/15 app-text shadow-[inset_0_0_0_1px_rgba(16,185,129,0.25)]"
-                    : "text-green-200 hover:app-surface-strong hover:app-text"
+                    ? "bg-violet-500/15 app-text shadow-[inset_0_0_0_1px_rgba(217,70,239,0.25)]"
+                    : "text-violet-200 hover:app-surface-strong hover:app-text"
                 )}
               >
                 {active && (
-                  <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]" />
+                  <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-fuchsia-400 shadow-[0_0_10px_rgba(240,171,252,0.7)]" />
                 )}
-                <span className={cn("transition-transform duration-200", active ? "app-text-emerald" : "text-green-300")}>
+                <span className={cn("transition-transform duration-200", active ? "app-text-emerald" : "text-violet-200")}>
                   {item.icon}
                 </span>
                 <span className="truncate">{t(lang, item.labelKey)}</span>

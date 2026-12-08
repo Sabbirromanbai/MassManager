@@ -5,21 +5,19 @@
  * are never cached. Navigations always prefer the network and fall back to a
  * static offline page when the network is unavailable.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE_NAME = `massmanager-static-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 
 const PRECACHE = [
   OFFLINE_URL,
   "/logo.png",
-  "/background.jpg",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
 ];
 
 const STATIC_PATHS = [
   "/logo.png",
-  "/background.jpg",
   OFFLINE_URL,
   "/manifest.webmanifest",
   "/favicon.ico",

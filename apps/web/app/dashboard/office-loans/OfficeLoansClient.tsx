@@ -63,7 +63,7 @@ interface LoanFormState {
 const cardClass =
   "glass-strong rounded-2xl border app-border p-4 md:p-5 transition-all duration-200";
 const fieldClass =
-  "glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60 placeholder:app-text-faint";
+  "glass min-h-12 w-full min-w-0 rounded-xl px-3 py-2.5 text-sm app-text outline-none transition-colors focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/60 disabled:cursor-not-allowed disabled:opacity-60 placeholder:app-text-faint";
 const labelClass =
   "mb-1.5 block text-xs font-medium uppercase tracking-wide app-text-muted";
 const iconButtonClass =
@@ -875,7 +875,7 @@ export function OfficeLoansClient({
                     </div>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full app-inset">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600"
+                        className="h-full rounded-full bg-gradient-to-r from-fuchsia-400 to-purple-600"
                         style={{ width: `${percent}%` }}
                       />
                     </div>

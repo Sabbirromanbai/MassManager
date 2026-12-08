@@ -37,17 +37,17 @@ const VARIANT_ICON: Record<ToastVariant, React.ReactElement> = {
 // component); the variant is carried only by a solid 1px border here and a
 // solid icon chip below, so the text stays readable over any page content.
 const VARIANT_CLASSES: Record<ToastVariant, string> = {
-  success: "border-emerald-600",
+  success: "border-purple-600",
   error: "border-red-600",
   warning: "border-amber-500",
-  info: "border-emerald-600",
+  info: "border-purple-600",
 };
 
 const VARIANT_CHIP_CLASSES: Record<ToastVariant, string> = {
-  success: "bg-emerald-600 text-white",
+  success: "bg-purple-600 text-white",
   error: "bg-red-600 text-white",
   warning: "bg-amber-500 text-white",
-  info: "bg-emerald-600 text-white",
+  info: "bg-purple-600 text-white",
 };
 
 function generateId(): string {

@@ -88,7 +88,7 @@ export function CollapsibleEntry({
         type="button"
         onClick={() => setOpen((previous) => !previous)}
         aria-expanded={expanded}
-        className="flex min-h-[52px] w-full items-center gap-2.5 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70"
+        className="flex min-h-[52px] w-full items-center gap-2.5 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70"
       >
         {icon && (
           <span

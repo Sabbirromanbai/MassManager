@@ -6,7 +6,7 @@ import { cn } from "cn";
 import { Lang, t } from "@/lib/lang";
 
 const fieldClass =
-  "glass w-full min-w-0 rounded-xl px-3 py-2.5 pr-10 text-sm app-text outline-none transition-colors focus:border-emerald-500/40 focus:ring-2 focus:ring-emerald-500/60 disabled:cursor-not-allowed disabled:opacity-60 placeholder:app-text-faint";
+  "glass w-full min-w-0 rounded-xl px-3 py-2.5 pr-10 text-sm app-text outline-none transition-colors focus:border-violet-500/40 focus:ring-2 focus:ring-violet-500/60 disabled:cursor-not-allowed disabled:opacity-60 placeholder:app-text-faint";
 
 interface PasswordInputProps {
   lang: Lang;
@@ -59,7 +59,7 @@ export function PasswordInput({
         aria-pressed={visible}
         onClick={() => setVisible((previous) => !previous)}
         disabled={disabled}
-        className="absolute right-3 top-1/2 -translate-y-1/2 flex size-7 items-center justify-center rounded-lg text-app-muted transition-colors hover:text-app-text focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 disabled:pointer-events-none disabled:opacity-60"
+        className="absolute right-3 top-1/2 -translate-y-1/2 flex size-7 items-center justify-center rounded-lg text-app-muted transition-colors hover:text-app-text focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60 disabled:pointer-events-none disabled:opacity-60"
       >
         {visible ? (
           <EyeOff className="size-4" />

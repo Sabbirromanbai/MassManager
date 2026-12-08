@@ -39,11 +39,10 @@ export function DashboardClientLayout({
           <DashboardMobileNav />
           <main className="relative z-10 flex-1 px-4 pb-28 pt-4 sm:px-6 md:pt-6 lg:px-8 lg:pb-8 lg:pt-8">
             <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-              <div
-                className="absolute inset-0 bg-[url('/background.jpg')] bg-cover bg-center bg-no-repeat"
-              />
-              <div className="absolute inset-0 bg-gradient-to-br from-[#fcfbf7]/95 via-[#f7f5ee]/93 to-[#edf3ec]/95 dark:from-black/85 dark:via-black/80 dark:to-emerald-950/75" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.10),transparent_60%)]" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[#160b31] via-[#1d0f42] to-[#2a1154]" />
+              <div className="app-blob left-[-6rem] top-[-6rem] bg-fuchsia-600/30" />
+              <div className="app-blob right-[-7rem] top-1/3 bg-orange-500/20" />
+              <div className="app-blob bottom-[-8rem] left-1/3 bg-violet-600/25" />
             </div>
             <div className="relative z-10 mx-auto w-full max-w-[1600px]">{children}</div>
           </main>

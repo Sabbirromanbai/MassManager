@@ -123,7 +123,7 @@ export function WhatsappNumberEditor({
             onChange={(event) => setValue(event.target.value)}
             placeholder="01712-345678"
             aria-label={t(lang, "pages.members.whatsappNumber")}
-            className="glass w-full rounded-lg px-2.5 py-1.5 text-xs app-text outline-none transition-colors focus:ring-2 focus:ring-emerald-500/50 disabled:opacity-60"
+            className="glass w-full rounded-lg px-2.5 py-1.5 text-xs app-text outline-none transition-colors focus:ring-2 focus:ring-violet-500/50 disabled:opacity-60"
             disabled={saving}
           />
           <p className="text-[10px] app-text-faint">
