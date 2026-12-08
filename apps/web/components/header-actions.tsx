@@ -1,10 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { cn } from "cn";
 import { LanguageToggle } from "@/components/language-toggle";
+import {
+  applyStyleTheme,
+  readStyleTheme,
+  STYLE_THEME_EVENT,
+  type StyleTheme,
+} from "@/components/style-theme-toggle";
 import { Button } from "@workspace/ui/components/button";
 import { Sun, Moon, LogOut } from "lucide-react";
 import { Lang } from "@/lib/lang";
@@ -37,13 +42,22 @@ export function HeaderActions({
   showSignOut = true,
   orientation = "vertical",
 }: HeaderActionsProps) {
-  const { setTheme, resolvedTheme } = useTheme();
   const router = useRouter();
   const [mounted, setMounted] = React.useState(false);
-  const isDark = mounted && resolvedTheme === "dark";
+  // This button switches the design style theme (Theme 1 deep-purple dark
+  // glass ↔ Theme 2 bright violet). It used to toggle next-themes dark/light,
+  // which became a no-op once the redesign made both modes the same colours.
+  const [styleTheme, setStyleTheme] = React.useState<StyleTheme>("theme1");
+  const isTheme2 = styleTheme === "theme2";
 
   React.useEffect(() => {
     setMounted(true);
+    setStyleTheme(readStyleTheme());
+    const onChange = (event: Event) => {
+      setStyleTheme((event as CustomEvent<StyleTheme>).detail);
+    };
+    window.addEventListener(STYLE_THEME_EVENT, onChange);
+    return () => window.removeEventListener(STYLE_THEME_EVENT, onChange);
   }, []);
 
   const buttonClass = `${baseButtonClass} ${variant === "sidebar" ? sidebarButtonClass : headerButtonClass}`;
@@ -78,11 +92,11 @@ export function HeaderActions({
         variant="ghost"
         size="icon"
         className={buttonClass}
-        onClick={() => setTheme(isDark ? "light" : "dark")}
-        aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        aria-pressed={isDark}
+        onClick={() => applyStyleTheme(isTheme2 ? "theme1" : "theme2")}
+        aria-label={isTheme2 ? "Switch to Theme 1" : "Switch to Theme 2"}
+        aria-pressed={isTheme2}
       >
-        {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+        {isTheme2 ? <Moon className="size-5" /> : <Sun className="size-5" />}
       </Button>
       <LanguageToggle currentLang={currentLang} className={langClass} />
       {showSignOut && (

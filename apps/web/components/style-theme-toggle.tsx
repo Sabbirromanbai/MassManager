@@ -3,9 +3,41 @@
 import { useEffect, useState } from "react";
 import { cn } from "cn";
 
-type StyleTheme = "theme1" | "theme2";
+export type StyleTheme = "theme1" | "theme2";
 
 const STORAGE_KEY = "mm-style-theme";
+
+export const STYLE_THEME_EVENT = "mm-style-theme-change";
+
+/**
+ * Apply a style theme everywhere it matters: the data-style-theme attribute
+ * on <html> (what the CSS keys off), localStorage (restored pre-paint by the
+ * root layout init script), and a window event so every mounted switcher
+ * (navbar button, sidebar button, drawer toggle) stays in sync.
+ */
+export function applyStyleTheme(next: StyleTheme) {
+  if (next === "theme2") {
+    document.documentElement.dataset.styleTheme = "theme2";
+  } else {
+    delete document.documentElement.dataset.styleTheme;
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, next);
+  } catch {
+    // ignore — attribute above already applied the theme
+  }
+  window.dispatchEvent(new CustomEvent<StyleTheme>(STYLE_THEME_EVENT, { detail: next }));
+}
+
+export function readStyleTheme(): StyleTheme {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "theme2" || saved === "theme1") return saved;
+  } catch {
+    // storage unavailable — fall through to the attribute
+  }
+  return document.documentElement.dataset.styleTheme === "theme2" ? "theme2" : "theme1";
+}
 
 /**
  * Style theme switcher — design only.
@@ -18,30 +50,17 @@ export function StyleThemeToggle() {
   const [styleTheme, setStyleTheme] = useState<StyleTheme>("theme1");
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === "theme2" || saved === "theme1") {
-        setStyleTheme(saved);
-      } else if (document.documentElement.dataset.styleTheme === "theme2") {
-        setStyleTheme("theme2");
-      }
-    } catch {
-      // storage unavailable — toggle still works for this session
-    }
+    setStyleTheme(readStyleTheme());
+    const onChange = (event: Event) => {
+      setStyleTheme((event as CustomEvent<StyleTheme>).detail);
+    };
+    window.addEventListener(STYLE_THEME_EVENT, onChange);
+    return () => window.removeEventListener(STYLE_THEME_EVENT, onChange);
   }, []);
 
   function apply(next: StyleTheme) {
     setStyleTheme(next);
-    if (next === "theme2") {
-      document.documentElement.dataset.styleTheme = "theme2";
-    } else {
-      delete document.documentElement.dataset.styleTheme;
-    }
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // ignore — attribute above already applied the theme
-    }
+    applyStyleTheme(next);
   }
 
   const options: { value: StyleTheme; label: string }[] = [
